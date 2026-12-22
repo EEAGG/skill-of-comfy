@@ -1,0 +1,2040 @@
+{
+  "cw-story": {
+    "title": "H3 长视频 · 五图四提示 Context Windows 分镜",
+    "source": "DSH/H3_CW_test/cw20_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "image1": "19.image",
+      "image2": "20.image",
+      "image3": "22.image",
+      "image4": "23.image",
+      "image5": "24.image",
+      "prompt1": "30.prompt",
+      "prompt2": "31.prompt",
+      "prompt3": "32.prompt",
+      "prompt4": "33.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "18",
+        "video"
+      ]
+    },
+    "params": {
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "15.length": 480,
+      "16.duration": 20.0,
+      "18.format.codec.encoding.crf": 10.0,
+      "21.context_length": 124,
+      "21.context_overlap": 5,
+      "21.fuse_method": "pyramid",
+      "21.sequential_steps": 6,
+      "21.carry_frames": 5,
+      "30.width": 1024,
+      "30.height": 576,
+      "30.length": 481,
+      "31.width": 1024,
+      "31.height": 576,
+      "31.length": 481,
+      "32.width": 1024,
+      "32.height": 576,
+      "32.length": 481,
+      "33.width": 1024,
+      "33.height": 576,
+      "33.length": 481,
+      "50.frame_idx": 120,
+      "51.frame_idx": 240,
+      "52.frame_idx": 360,
+      "53.frame_idx": 479,
+      "5.strength_model": 1.0,
+      "6.strength_model": 0.8,
+      "15.batch_index": 0,
+      "16.start_index": 0.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 34,
+    "note": "image1–5 顺序对应首帧、三个中间动作和末帧，prompt1–4 为四段连续运动。时长用 draft --seconds。默认 20 秒 1024×576，24 fps。"
+  },
+  "cw-keys": {
+    "title": "H3 长视频 · 五图单提示 Context Windows",
+    "source": "DSH/H3_CW_test/cw20_00001_.mp4",
+    "edits": [
+      "从 cw-story 精简提示或引导分支，未独立采样"
+    ],
+    "inputs": {
+      "image1": "19.image",
+      "image2": "20.image",
+      "image3": "22.image",
+      "image4": "23.image",
+      "image5": "24.image",
+      "prompt1": "30.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "18",
+        "video"
+      ]
+    },
+    "params": {
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "15.length": 480,
+      "16.duration": 20.0,
+      "18.format.codec.encoding.crf": 10.0,
+      "21.context_length": 124,
+      "21.context_overlap": 5,
+      "21.fuse_method": "pyramid",
+      "21.sequential_steps": 6,
+      "21.carry_frames": 5,
+      "30.width": 1024,
+      "30.height": 576,
+      "30.length": 481,
+      "50.frame_idx": 120,
+      "51.frame_idx": 240,
+      "52.frame_idx": 360,
+      "53.frame_idx": 479,
+      "5.strength_model": 1.0,
+      "6.strength_model": 0.8,
+      "15.batch_index": 0,
+      "16.start_index": 0.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 28,
+    "note": "同一段提示贯穿五张引导图。时长用 draft --seconds。默认 20 秒 1024×576，24 fps。"
+  },
+  "cw-fl": {
+    "title": "H3 长视频 · 首尾帧 Context Windows",
+    "source": "DSH/H3_CW_test/cw20_00001_.mp4",
+    "edits": [
+      "从 cw-story 精简提示或引导分支，未独立采样"
+    ],
+    "inputs": {
+      "image1": "19.image",
+      "image2": "24.image",
+      "prompt1": "30.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "18",
+        "video"
+      ]
+    },
+    "params": {
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "15.length": 480,
+      "16.duration": 20.0,
+      "18.format.codec.encoding.crf": 10.0,
+      "21.context_length": 124,
+      "21.context_overlap": 5,
+      "21.fuse_method": "pyramid",
+      "21.sequential_steps": 6,
+      "21.carry_frames": 5,
+      "30.width": 1024,
+      "30.height": 576,
+      "30.length": 481,
+      "53.frame_idx": 479,
+      "5.strength_model": 1.0,
+      "6.strength_model": 0.8,
+      "15.batch_index": 0,
+      "16.start_index": 0.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 22,
+    "note": "image1 首帧，image2 最后一个保留帧。时长用 draft --seconds。默认 20 秒 1024×576，24 fps。"
+  },
+  "cw-i2v": {
+    "title": "H3 长视频 · 单首帧图生视频 Context Windows",
+    "source": "DSH/H3_CW_test/cw20_00001_.mp4",
+    "edits": [
+      "从 cw-story 精简提示或引导分支，未独立采样"
+    ],
+    "inputs": {
+      "image1": "19.image",
+      "prompt1": "30.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "18",
+        "video"
+      ]
+    },
+    "params": {
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "15.length": 480,
+      "16.duration": 20.0,
+      "18.format.codec.encoding.crf": 10.0,
+      "21.context_length": 124,
+      "21.context_overlap": 5,
+      "21.fuse_method": "pyramid",
+      "21.sequential_steps": 6,
+      "21.carry_frames": 5,
+      "30.width": 1024,
+      "30.height": 576,
+      "30.length": 481,
+      "5.strength_model": 1.0,
+      "6.strength_model": 0.8,
+      "15.batch_index": 0,
+      "16.start_index": 0.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 20,
+    "note": "image1 首帧。时长用 draft --seconds。默认 20 秒 1024×576，24 fps。"
+  },
+  "cw-t2v": {
+    "title": "H3 长视频 · 文生视频 Context Windows",
+    "source": "DSH/H3_CW_test/cw20_00001_.mp4",
+    "edits": [
+      "从 cw-story 精简提示或引导分支，未独立采样"
+    ],
+    "inputs": {
+      "prompt1": "30.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "18",
+        "video"
+      ]
+    },
+    "params": {
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "15.length": 480,
+      "16.duration": 20.0,
+      "18.format.codec.encoding.crf": 10.0,
+      "21.context_length": 124,
+      "21.context_overlap": 5,
+      "21.fuse_method": "pyramid",
+      "21.sequential_steps": 6,
+      "21.carry_frames": 5,
+      "30.width": 1024,
+      "30.height": 576,
+      "30.length": 481,
+      "5.strength_model": 1.0,
+      "6.strength_model": 0.8,
+      "15.batch_index": 0,
+      "16.start_index": 0.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 19,
+    "note": "全程单提示。时长用 draft --seconds。默认 20 秒 1024×576，24 fps。"
+  },
+  "image": {
+    "title": "H3 文生图 · Sakura + 微细节",
+    "source": "H3_Anime_Dance/key_00_00001_.png",
+    "edits": [],
+    "inputs": {
+      "prompt1": "5.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "9",
+        "image"
+      ]
+    },
+    "params": {
+      "4.strength_model": 0.8,
+      "5.width": 1536,
+      "5.height": 864,
+      "7.seed": 1003,
+      "7.steps": 6,
+      "7.cfg": 1.0,
+      "7.sampler_name": "euler",
+      "7.scheduler": "simple",
+      "7.denoise": 1.0
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 9,
+    "note": ""
+  },
+  "image-sakura": {
+    "title": "H3 文生图 · Sakura 原生",
+    "source": "SakuraTE_AB/sakura_count_0_00001_.png",
+    "edits": [],
+    "inputs": {
+      "prompt1": "5.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "9",
+        "image"
+      ]
+    },
+    "params": {
+      "5.width": 1536,
+      "5.height": 896,
+      "7.seed": 1002,
+      "7.steps": 6,
+      "7.cfg": 1.0,
+      "7.sampler_name": "euler",
+      "7.scheduler": "simple",
+      "7.denoise": 1.0
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors"
+    ],
+    "nodes": 8,
+    "note": ""
+  },
+  "image-awq": {
+    "title": "H3 文生图 · AWQ 原生",
+    "source": "SakuraTE_AB/awq_count_0_00001_.png",
+    "edits": [],
+    "inputs": {
+      "prompt1": "5.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "9",
+        "image"
+      ]
+    },
+    "params": {
+      "5.width": 1536,
+      "5.height": 896,
+      "7.seed": 1002,
+      "7.steps": 6,
+      "7.cfg": 1.0,
+      "7.sampler_name": "euler",
+      "7.scheduler": "simple",
+      "7.denoise": 1.0
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors"
+    ],
+    "nodes": 8,
+    "note": ""
+  },
+  "edit": {
+    "title": "H3 参考图编辑 · Sakura + 微细节",
+    "source": "H3_Anime_Dance/pose_00_00001_.png",
+    "edits": [],
+    "inputs": {
+      "prompt1": "5.prompt",
+      "image1": "10.image"
+    },
+    "outputs": {
+      "out1": [
+        "9",
+        "image"
+      ]
+    },
+    "params": {
+      "4.strength_model": 0.8,
+      "5.width": 1536,
+      "5.height": 864,
+      "7.seed": 1003,
+      "7.steps": 6,
+      "7.cfg": 1.0,
+      "7.sampler_name": "euler",
+      "7.scheduler": "simple",
+      "7.denoise": 1.0
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 10,
+    "note": ""
+  },
+  "edit-sakura": {
+    "title": "H3 参考图编辑 · Sakura 原生",
+    "source": "SakuraTE_Full/sakura_38_edit_0_00001_.png",
+    "edits": [],
+    "inputs": {
+      "prompt1": "5.prompt",
+      "image1": "20.image"
+    },
+    "outputs": {
+      "out1": [
+        "9",
+        "image"
+      ]
+    },
+    "params": {
+      "5.width": 1536,
+      "5.height": 896,
+      "7.seed": 1002,
+      "7.steps": 6,
+      "7.cfg": 1.0,
+      "7.sampler_name": "euler",
+      "7.scheduler": "simple",
+      "7.denoise": 1.0
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors"
+    ],
+    "nodes": 9,
+    "note": ""
+  },
+  "edit-awq": {
+    "title": "H3 参考图编辑 · AWQ 原生",
+    "source": "SakuraTE_Full/awq_38_edit_0_00001_.png",
+    "edits": [],
+    "inputs": {
+      "prompt1": "5.prompt",
+      "image1": "20.image"
+    },
+    "outputs": {
+      "out1": [
+        "9",
+        "image"
+      ]
+    },
+    "params": {
+      "5.width": 1536,
+      "5.height": 896,
+      "7.seed": 1002,
+      "7.steps": 6,
+      "7.cfg": 1.0,
+      "7.sampler_name": "euler",
+      "7.scheduler": "simple",
+      "7.denoise": 1.0
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors"
+    ],
+    "nodes": 9,
+    "note": ""
+  },
+  "keys5": {
+    "title": "H3 五关键帧 · 参考链",
+    "source": "H3_Ballet2/key_00_00001_.png",
+    "edits": [],
+    "inputs": {
+      "prompt1": "5.prompt",
+      "prompt2": "10.prompt",
+      "prompt3": "15.prompt",
+      "prompt4": "20.prompt",
+      "prompt5": "25.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "9",
+        "image"
+      ],
+      "out2": [
+        "14",
+        "image"
+      ],
+      "out3": [
+        "19",
+        "image"
+      ],
+      "out4": [
+        "24",
+        "image"
+      ],
+      "out5": [
+        "29",
+        "image"
+      ]
+    },
+    "params": {
+      "4.strength_model": 0.8,
+      "5.width": 1536,
+      "5.height": 864,
+      "7.seed": 1003,
+      "7.steps": 6,
+      "7.cfg": 1.0,
+      "7.sampler_name": "euler",
+      "7.scheduler": "simple",
+      "7.denoise": 1.0,
+      "10.width": 1536,
+      "10.height": 864,
+      "12.seed": 1011,
+      "12.steps": 6,
+      "12.cfg": 1.0,
+      "12.sampler_name": "euler",
+      "12.scheduler": "simple",
+      "12.denoise": 1.0,
+      "15.width": 1536,
+      "15.height": 864,
+      "17.seed": 1019,
+      "17.steps": 6,
+      "17.cfg": 1.0,
+      "17.sampler_name": "euler",
+      "17.scheduler": "simple",
+      "17.denoise": 1.0,
+      "20.width": 1536,
+      "20.height": 864,
+      "22.seed": 1027,
+      "22.steps": 6,
+      "22.cfg": 1.0,
+      "22.sampler_name": "euler",
+      "22.scheduler": "simple",
+      "22.denoise": 1.0,
+      "25.width": 1536,
+      "25.height": 864,
+      "27.seed": 1035,
+      "27.steps": 6,
+      "27.cfg": 1.0,
+      "27.sampler_name": "euler",
+      "27.scheduler": "simple",
+      "27.denoise": 1.0
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 29,
+    "note": "五条提示分别描述五个姿态。共用加载器，保留图内参考连线。"
+  },
+  "extend2": {
+    "title": "H3 参考图续画两帧",
+    "source": "H3_Ballet/key_03_00001_.png",
+    "edits": [],
+    "inputs": {
+      "image1": "19.image",
+      "prompt1": "20.prompt",
+      "prompt2": "25.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "24",
+        "image"
+      ],
+      "out2": [
+        "29",
+        "image"
+      ]
+    },
+    "params": {
+      "4.strength_model": 0.8,
+      "20.width": 1536,
+      "20.height": 864,
+      "22.seed": 1003,
+      "22.steps": 6,
+      "22.cfg": 1.0,
+      "22.sampler_name": "euler",
+      "22.scheduler": "simple",
+      "22.denoise": 1.0,
+      "25.width": 1536,
+      "25.height": 864,
+      "27.seed": 1011,
+      "27.steps": 6,
+      "27.cfg": 1.0,
+      "27.sampler_name": "euler",
+      "27.scheduler": "simple",
+      "27.denoise": 1.0
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 15,
+    "note": ""
+  },
+  "segment": {
+    "title": "仅旧任务兼容 · H3 首尾帧 · 123 帧分段",
+    "source": "H3_Ballet2_Seg01_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt",
+      "image1": "19.image",
+      "image2": "20.image"
+    },
+    "outputs": {
+      "out1": [
+        "18",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "6.strength_model": 0.8,
+      "7.width": 1536,
+      "7.height": 864,
+      "7.length": 124,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "15.batch_index": 0,
+      "15.length": 123,
+      "16.start_index": 0.0,
+      "16.duration": 5.125,
+      "17.fps": 24.0,
+      "18.format.codec.encoding.crf": 10.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 20,
+    "note": "首图 image1，尾图 image2。124 帧裁到 123 帧，音频 5.125 秒。",
+    "legacy": true
+  },
+  "ending": {
+    "title": "仅旧任务兼容 · H3 首尾帧 · 111 帧尾段",
+    "source": "H3_Ballet2_Seg04_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt",
+      "image1": "19.image",
+      "image2": "20.image"
+    },
+    "outputs": {
+      "out1": [
+        "18",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "6.strength_model": 0.8,
+      "7.width": 1536,
+      "7.height": 864,
+      "7.length": 124,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "15.batch_index": 0,
+      "15.length": 111,
+      "16.start_index": 0.0,
+      "16.duration": 4.625,
+      "17.fps": 24.0,
+      "18.format.codec.encoding.crf": 10.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 20,
+    "note": "前三段各 123 帧，尾段 111 帧，24 fps 总计 20 秒。",
+    "legacy": true
+  },
+  "fl2v": {
+    "title": "H3 首尾帧 · 原长横屏",
+    "source": "H3_Anime_Dance/native_segment_01_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt",
+      "image1": "19.image",
+      "image2": "20.image"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 1024,
+      "7.height": 576,
+      "7.length": 124,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 12.0,
+      "6.strength_model": 0.8
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 16,
+    "note": ""
+  },
+  "fl2v-portrait": {
+    "title": "H3 首尾帧 · 竖屏 Sakura",
+    "source": "mm/lollipop_seg2_v3_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "image1": "6.image",
+      "image2": "17.image",
+      "prompt1": "7.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 704,
+      "7.height": 1280,
+      "7.length": 243,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 17,
+    "note": ""
+  },
+  "t2v": {
+    "title": "H3 文生视频 · Sakura 8 步",
+    "source": "SakuraTE_AB/sakura_roll_0_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 704,
+      "7.height": 416,
+      "7.length": 107,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 15,
+    "note": ""
+  },
+  "t2v-awq": {
+    "title": "H3 文生视频 · AWQ 8 步",
+    "source": "SakuraTE_AB/awq_roll_0_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 704,
+      "7.height": 416,
+      "7.length": 107,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 15,
+    "note": ""
+  },
+  "t2v-20": {
+    "title": "H3 文生视频 · AWQ 20 步",
+    "source": "video/h3_drama_test_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "20.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "70",
+        "video"
+      ]
+    },
+    "params": {
+      "20.width": 864,
+      "20.height": 480,
+      "20.length": 124,
+      "30.noise_seed": 1003,
+      "31.sampler_name": "res_multistep",
+      "32.scheduler": "simple",
+      "32.steps": 20,
+      "32.denoise": 1.0,
+      "60.fps": 24.0
+    },
+    "models": [
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors"
+    ],
+    "nodes": 14,
+    "note": ""
+  },
+  "t2v-30s": {
+    "title": "仅旧任务兼容 · H3 文生视频 · 低分辨率 30 秒",
+    "source": "H3_30s_Tracking/H3_30s_Tracking_Sakura_Micro_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 512,
+      "7.height": 288,
+      "7.length": 736,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0,
+      "6.strength_model": 0.8,
+      "17.batch_index": 0,
+      "17.length": 720,
+      "18.duration": 30.0,
+      "18.start_index": 0.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_sakura_uncensored_nvfp4.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+      "AddMicroDetails_MiniMaxH3_v1.safetensors"
+    ],
+    "nodes": 18,
+    "note": "历史长镜头样本，超出常规训练长度，质量和显存风险高。",
+    "legacy": true
+  },
+  "i2v": {
+    "title": "H3 单首帧图生视频 · AWQ",
+    "source": "SakuraTE_Full/awq_v09_i2v_0_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt",
+      "image1": "20.image"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 704,
+      "7.height": 416,
+      "7.length": 107,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 16,
+    "note": ""
+  },
+  "i2v-portrait": {
+    "title": "H3 单首帧图生视频 · 竖屏",
+    "source": "video/Duohuan/DH04_00001_.mp4",
+    "edits": [
+      "SelectCLIPDevice gpu:1 → default"
+    ],
+    "inputs": {
+      "prompt1": "131.prompt",
+      "image1": "201.image"
+    },
+    "outputs": {
+      "out1": [
+        "92",
+        "video"
+      ]
+    },
+    "params": {
+      "131.width": 480,
+      "131.height": 864,
+      "131.length": 243,
+      "134.strength_model": 1.0,
+      "124.scheduler": "simple",
+      "124.steps": 8,
+      "124.denoise": 1.0,
+      "123.sampler_name": "res_multistep",
+      "129.noise_seed": 1008,
+      "130.fps": 24.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 17,
+    "note": ""
+  },
+  "audio-fl": {
+    "title": "H3 首尾帧 + 音频引导",
+    "source": "video/FM13/X13Bow_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "image2": "17.image",
+      "audio1": "30.audio"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 640,
+      "7.height": 800,
+      "7.length": 56,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0,
+      "31.frame_idx": 0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 19,
+    "note": ""
+  },
+  "audio-i2v": {
+    "title": "H3 单首帧 + 音频引导",
+    "source": "video/Five24/Menu_00001_.mp4",
+    "edits": [
+      "SelectCLIPDevice gpu:1 → default"
+    ],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "audio1": "30.audio"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 768,
+      "7.height": 960,
+      "7.length": 209,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0,
+      "31.frame_idx": 0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 19,
+    "note": ""
+  },
+  "guide": {
+    "title": "H3 首尾帧 + 中间引导图",
+    "source": "video/FMfour/Host_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "image2": "17.image",
+      "image3": "18.image"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 480,
+      "7.height": 608,
+      "7.length": 107,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0,
+      "19.frame_idx": 46
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 19,
+    "note": "image1 首帧，image2 尾帧，image3 为中间姿态。"
+  },
+  "guide2": {
+    "title": "H3 首尾帧 + 两张中间引导图",
+    "source": "video/FMfour/Aisle_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "image2": "17.image",
+      "image3": "18.image",
+      "image4": "20.image"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 480,
+      "7.height": 608,
+      "7.length": 90,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0,
+      "19.frame_idx": 26,
+      "21.frame_idx": 69
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 21,
+    "note": ""
+  },
+  "guide-audio": {
+    "title": "H3 首尾帧 + 中间图 + 音频 · 20 步",
+    "source": "video/Duohuan/Asset_C01_S03_00001_.mp4",
+    "edits": [
+      "SelectCLIPDevice gpu:1 → default"
+    ],
+    "inputs": {
+      "prompt1": "131.prompt",
+      "audio1": "205.audio",
+      "image1": "201.image",
+      "image2": "202.image",
+      "image3": "220.image"
+    },
+    "outputs": {
+      "out1": [
+        "92",
+        "video"
+      ]
+    },
+    "params": {
+      "131.width": 480,
+      "131.height": 864,
+      "131.length": 73,
+      "124.scheduler": "simple",
+      "124.steps": 20,
+      "124.denoise": 1.0,
+      "123.sampler_name": "res_multistep",
+      "129.noise_seed": 1007,
+      "130.fps": 24.0,
+      "92.format.codec.encoding.crf": 14.0,
+      "206.frame_idx": 0,
+      "210.frame_idx": 36
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+    ],
+    "nodes": 20,
+    "note": ""
+  },
+  "pose": {
+    "title": "H3 REF2VA 参考图 + 视频姿态提取与迁移",
+    "source": "video/Window2/R1_00001_.mp4",
+    "edits": [
+      "SelectCLIPDevice gpu:1 → default"
+    ],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "video1": "20.file"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ],
+      "out2": [
+        "28",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 480,
+      "7.height": 608,
+      "7.length": 107,
+      "8.scheduler": "simple",
+      "8.steps": 4,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1008,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0,
+      "27.fps": 24.0,
+      "30.strength": 0.83,
+      "32.frame_idx": 0,
+      "7.ref_image_size": "match",
+      "23.threshold": 0.4,
+      "23.max_detections": 2,
+      "25.batch_size": 4,
+      "26.draw_body": true,
+      "26.draw_hands": true,
+      "26.draw_face": true,
+      "26.draw_feet": false,
+      "26.draw_head": true,
+      "26.stick_width": 3,
+      "26.face_point_size": 2,
+      "26.score_threshold": 0.3,
+      "30.start_percent": 0.0,
+      "30.end_percent": 1.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+      "rt_detr_v4-x-hgnet_fp16.safetensors",
+      "sdpose_wholebody_fp16.safetensors",
+      "minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors"
+    ],
+    "nodes": 29,
+    "note": "image1 首图，video1 动作源。out1 成片，out2 骨架。无声来源自动省略声音引导。",
+    "origin": "窗边/R1.api.json、R2.api.json"
+  },
+  "pose-hd": {
+    "title": "H3 REF2VA 三参考图 + 动作与姿态视频",
+    "source": "video/WindowHD/HD1_00001_.mp4",
+    "edits": [
+      "SelectCLIPDevice gpu:1 → default"
+    ],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "video1": "20.file",
+      "image2": "33.image",
+      "image3": "34.image",
+      "video2": "35.file"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "7.width": 768,
+      "7.height": 960,
+      "7.length": 107,
+      "8.scheduler": "simple",
+      "8.steps": 4,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1007,
+      "15.fps": 24.0,
+      "16.format.codec.encoding.crf": 14.0,
+      "30.strength": 0.85,
+      "32.frame_idx": 0,
+      "37.width": 768,
+      "37.height": 960,
+      "5.strength_model": 1.0,
+      "7.ref_image_size": "match",
+      "30.start_percent": 0.0,
+      "30.end_percent": 1.0,
+      "37.upscale_method": "bilinear",
+      "37.crop": "center"
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors",
+      "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+    ],
+    "nodes": 27,
+    "note": "video1 只取原声，video2 是骨架，image1 为首图，image2 和 image3 是肖像。没有声音输入时改用 pose-replay。",
+    "origin": "窗边/HD1.api.json、HD2.api.json"
+  },
+  "krea": {
+    "title": "Krea2 文生图",
+    "source": "video/FM1_new/S0_00001_.png",
+    "edits": [],
+    "inputs": {
+      "prompt1": "4.text"
+    },
+    "outputs": {
+      "out1": [
+        "10",
+        "image"
+      ]
+    },
+    "params": {
+      "6.width": 896,
+      "6.height": 1152,
+      "7.width": 896,
+      "7.height": 1152,
+      "8.steps": 8,
+      "8.cfg": 1.0,
+      "8.seed": 1006,
+      "8.sampler_name": "euler",
+      "8.scheduler": "simple",
+      "8.denoise": 1.0,
+      "6.max_shift": 1.15,
+      "6.base_shift": 0.5,
+      "7.batch_size": 1
+    },
+    "models": [
+      "krea2\\Krea2RedMix3.0-ComfyUI-nvfp4.safetensors",
+      "qwen3vl_4b_fp8_scaled.safetensors",
+      "qwen_image_vae.safetensors"
+    ],
+    "nodes": 10,
+    "note": ""
+  },
+  "krea-ref": {
+    "title": "Krea2 单图参考",
+    "source": "video/FMfour/D1_00001_.png",
+    "edits": [],
+    "inputs": {
+      "image1": "5.image",
+      "prompt1": "8.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "14",
+        "image"
+      ]
+    },
+    "params": {
+      "4.strength_model": 0.88,
+      "9.reference_latents_method": "index_timestep_zero",
+      "11.width": 832,
+      "11.height": 1056,
+      "12.width": 832,
+      "12.height": 1056,
+      "13.steps": 8,
+      "13.cfg": 1.0,
+      "13.seed": 1008,
+      "13.sampler_name": "euler",
+      "13.scheduler": "simple",
+      "13.denoise": 1.0,
+      "11.max_shift": 1.15,
+      "11.base_shift": 0.5,
+      "12.batch_size": 1
+    },
+    "models": [
+      "krea2\\Krea2RedMix3.0-ComfyUI-nvfp4.safetensors",
+      "qwen3vl_4b_fp8_scaled.safetensors",
+      "qwen_image_vae.safetensors",
+      "krea2_style_reference.safetensors"
+    ],
+    "nodes": 13,
+    "note": ""
+  },
+  "krea-pair": {
+    "title": "Krea2 双图参考",
+    "source": "video/FMfour/E8Arrive0_00001_.png",
+    "edits": [],
+    "inputs": {
+      "image1": "5.image",
+      "image2": "6.image",
+      "prompt1": "8.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "14",
+        "image"
+      ]
+    },
+    "params": {
+      "4.strength_model": 0.88,
+      "9.reference_latents_method": "index_timestep_zero",
+      "11.width": 832,
+      "11.height": 1056,
+      "12.width": 832,
+      "12.height": 1056,
+      "13.steps": 8,
+      "13.cfg": 1.0,
+      "13.seed": 1008,
+      "13.sampler_name": "euler",
+      "13.scheduler": "simple",
+      "13.denoise": 1.0,
+      "11.max_shift": 1.15,
+      "11.base_shift": 0.5,
+      "12.batch_size": 1
+    },
+    "models": [
+      "krea2\\Krea2RedMix3.0-ComfyUI-nvfp4.safetensors",
+      "qwen3vl_4b_fp8_scaled.safetensors",
+      "qwen_image_vae.safetensors",
+      "krea2_style_reference.safetensors"
+    ],
+    "nodes": 14,
+    "note": ""
+  },
+  "krea-trio": {
+    "title": "Krea2 三图参考",
+    "source": "video/FMfour/E8Guide0_00001_.png",
+    "edits": [],
+    "inputs": {
+      "image1": "5.image",
+      "image2": "6.image",
+      "image3": "7.image",
+      "prompt1": "8.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "14",
+        "image"
+      ]
+    },
+    "params": {
+      "4.strength_model": 0.88,
+      "9.reference_latents_method": "index_timestep_zero",
+      "11.width": 832,
+      "11.height": 1056,
+      "12.width": 832,
+      "12.height": 1056,
+      "13.steps": 8,
+      "13.cfg": 1.0,
+      "13.seed": 1008,
+      "13.sampler_name": "euler",
+      "13.scheduler": "simple",
+      "13.denoise": 1.0,
+      "11.max_shift": 1.15,
+      "11.base_shift": 0.5,
+      "12.batch_size": 1
+    },
+    "models": [
+      "krea2\\Krea2RedMix3.0-ComfyUI-nvfp4.safetensors",
+      "qwen3vl_4b_fp8_scaled.safetensors",
+      "qwen_image_vae.safetensors",
+      "krea2_style_reference.safetensors"
+    ],
+    "nodes": 15,
+    "note": ""
+  },
+  "join4": {
+    "title": "仅旧任务兼容 · 四段视频拼接 · H264",
+    "source": "H3_Ballet2/ballet_final_20s_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "video1": "1.file",
+      "video2": "2.file",
+      "video3": "3.file",
+      "video4": "4.file"
+    },
+    "outputs": {
+      "out1": [
+        "6",
+        "video"
+      ]
+    },
+    "params": {
+      "6.format.codec.encoding.crf": 10.0
+    },
+    "models": [],
+    "nodes": 6,
+    "note": "",
+    "legacy": true
+  },
+  "pose-cast": {
+    "title": "双人锁脸与肢体迁移 · 在线提取骨架",
+    "source": "video/Window2/R3_00001_.mp4",
+    "edits": [
+      "单卡实例自动放置文本编码器"
+    ],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "video1": "20.file",
+      "image2": "33.image",
+      "image3": "34.image"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ],
+      "out2": [
+        "28",
+        "video"
+      ]
+    },
+    "params": {
+      "7.width": 480,
+      "7.height": 608,
+      "7.length": 107,
+      "7.ref_image_size": "match",
+      "8.scheduler": "simple",
+      "8.steps": 20,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "16.format.codec.encoding.crf": 14.0,
+      "23.threshold": 0.4,
+      "23.max_detections": 2,
+      "25.batch_size": 4,
+      "26.draw_body": true,
+      "26.draw_hands": true,
+      "26.draw_face": true,
+      "26.draw_feet": false,
+      "26.draw_head": true,
+      "26.stick_width": 3,
+      "26.face_point_size": 2,
+      "26.score_threshold": 0.3,
+      "30.strength": 0.7,
+      "30.start_percent": 0.0,
+      "30.end_percent": 1.0,
+      "32.frame_idx": 0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "rt_detr_v4-x-hgnet_fp16.safetensors",
+      "sdpose_wholebody_fp16.safetensors",
+      "minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors"
+    ],
+    "nodes": 30,
+    "note": "image1 同构图首图，image2 与 image3 是按左右顺序的两张肖像。video1 是动作源。out1 正片，out2 骨架。 可选 motion_audio=false，忽略动作源声音。",
+    "origin": "窗边/R3.api.json"
+  },
+  "contact": {
+    "title": "接触动作 · 六姿态与声音锚点",
+    "source": "video/Five24/Chair_00001_.mp4",
+    "edits": [
+      "单卡实例自动放置文本编码器"
+    ],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "image2": "17.image",
+      "image3": "18.image",
+      "image4": "20.image",
+      "image5": "22.image",
+      "image6": "24.image",
+      "audio1": "30.audio"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 768,
+      "7.height": 960,
+      "7.length": 158,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "16.format.codec.encoding.crf": 14.0,
+      "19.frame_idx": 34,
+      "21.frame_idx": 66,
+      "23.frame_idx": 92,
+      "25.frame_idx": 136,
+      "31.frame_idx": 0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 28,
+    "note": "image1 开始，image2 结束，image3–6 按顺序控制靠近、接触、受力、释放。audio1 引导节奏。",
+    "origin": ".work\\five\\Chair.json"
+  },
+  "cut-master": {
+    "title": "已有镜头 · 帧级剪辑与母带回贴",
+    "source": "video/H3_Earth/NightFL20_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "video1": "1.file",
+      "video2": "4.file",
+      "video3": "7.file",
+      "video4": "10.file",
+      "audio1": "26.audio"
+    },
+    "outputs": {
+      "out1": [
+        "92",
+        "video"
+      ]
+    },
+    "params": {
+      "3.batch_index": 0,
+      "3.length": 72,
+      "6.batch_index": 0,
+      "6.length": 25,
+      "9.batch_index": 0,
+      "9.length": 65,
+      "12.batch_index": 0,
+      "12.length": 67,
+      "13.batch_index": 79,
+      "13.length": 11,
+      "92.format.codec.encoding.crf": 14.0
+    },
+    "models": [],
+    "nodes": 17,
+    "note": "四路同尺寸 24 fps 视频，最后一路取两部分。audio1 完整母带。默认 240 帧。仅重剪已有素材。",
+    "origin": ".work\\fl\\Edit_api.json"
+  },
+  "cut-foley": {
+    "title": "叙事重剪 · 插镜与延迟音效",
+    "source": "video/H3_Earth/NightCut_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "video1": "1.file",
+      "video2": "3.file",
+      "video3": "5.file"
+    },
+    "outputs": {
+      "out1": [
+        "24",
+        "video"
+      ]
+    },
+    "params": {
+      "10.batch_index": 0,
+      "10.length": 72,
+      "11.batch_index": 9,
+      "11.length": 25,
+      "12.batch_index": 93,
+      "12.length": 65,
+      "13.batch_index": 182,
+      "13.length": 78,
+      "30.start_index": 0.0,
+      "30.duration": 6.75,
+      "31.start_index": 7.58333,
+      "31.duration": 3.25,
+      "33.duration": 2.7,
+      "34.start_index": 0.0,
+      "34.duration": 0.8,
+      "36.volume": -8,
+      "22.volume": -2,
+      "24.format.codec.encoding.crf": 15.0
+    },
+    "models": [],
+    "nodes": 22,
+    "note": "三路同尺寸 24 fps 视频，画面 A→B→C→A，剪接 A 的原声并混入 B 的音效。仅剪辑。",
+    "origin": ".work\\cinema\\NightCut_api.json"
+  },
+  "duo": {
+    "title": "H3 双参考合图 · 身份与姿态分离",
+    "source": ".work/ten-minutes/both.json",
+    "edits": [],
+    "inputs": {
+      "prompt1": "5.prompt",
+      "image1": "21.image",
+      "image2": "22.image"
+    },
+    "outputs": {
+      "out1": [
+        "9",
+        "image"
+      ]
+    },
+    "params": {
+      "5.width": 2688,
+      "5.height": 1536,
+      "7.seed": 1009,
+      "7.steps": 6,
+      "7.cfg": 1,
+      "7.sampler_name": "euler",
+      "7.scheduler": "simple",
+      "7.denoise": 1
+    },
+    "models": [
+      "minimax_h3_image_pruned_int8_convrot.safetensors",
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_image_vae_fp16.safetensors"
+    ],
+    "nodes": 10,
+    "note": "image1 定义身份与比例，image2 提供姿态或场景。提示明确 <Picture 1>、<Picture 2> 各自负责的部分。",
+    "evidence": "历史任务有 .job 和 .done 记录，未按输出内嵌图复核"
+  },
+  "dialogue": {
+    "title": "给定台词驱动画面 · 原声直通",
+    "source": ".work/ten-minutes/ask.json",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt",
+      "audio1": "205.audio",
+      "image1": "6.image"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 896,
+      "7.height": 512,
+      "7.length": 124,
+      "8.scheduler": "simple",
+      "8.steps": 8,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "16.format.codec.encoding.crf": 14.0,
+      "206.frame_idx": 0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+    ],
+    "nodes": 17,
+    "note": "image1 为首图，audio1 同时引导节奏和作为最终音轨，区别于重新生成声音的 audio-i2v。",
+    "evidence": "历史任务有 .job 和 .done 记录，未按输出内嵌图复核"
+  },
+  "identity": {
+    "title": "单图参考成片 · 身份延续但允许重构镜头",
+    "source": "H3 NVFP4 对比/Ref2VA-anime-INT8_00001_.mp4",
+    "edits": [],
+    "inputs": {
+      "prompt1": "7.prompt",
+      "image1": "6.image"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1.0,
+      "7.width": 672,
+      "7.height": 864,
+      "7.length": 124,
+      "7.ref_image_size": "match",
+      "8.scheduler": "simple",
+      "8.steps": 4,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "16.format.codec.encoding.crf": 14.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+    ],
+    "nodes": 16,
+    "note": "image1 是参考，不锁首帧。要约束起始姿态用 i2v，要约束轨迹用 pose。"
+  },
+  "pose-map": {
+    "title": "骨架提取 · RT-DETR 与 SDPose",
+    "source": "窗边/R1.api.json",
+    "edits": [
+      "独立抽取检测、绘制和保存分支"
+    ],
+    "inputs": {
+      "video1": "20.file"
+    },
+    "outputs": {
+      "out1": [
+        "28",
+        "video"
+      ]
+    },
+    "params": {
+      "23.threshold": 0.4,
+      "23.max_detections": 2,
+      "25.batch_size": 4,
+      "26.draw_body": true,
+      "26.draw_hands": true,
+      "26.draw_face": true,
+      "26.draw_feet": false,
+      "26.draw_head": true,
+      "26.stick_width": 3,
+      "26.face_point_size": 2,
+      "26.score_threshold": 0.3
+    },
+    "models": [
+      "rt_detr_v4-x-hgnet_fp16.safetensors",
+      "sdpose_wholebody_fp16.safetensors"
+    ],
+    "nodes": 9,
+    "note": "输入 video1，out1 仅为无声骨架视频，供后续复用。"
+  },
+  "pose-replay": {
+    "title": "无声骨架重演 · 三图与预制动作",
+    "source": "video/WindowHD/HD2_00001_.mp4",
+    "edits": [
+      "移除独立音源，保留无加速 20 步",
+      "单卡实例自动放置文本编码器"
+    ],
+    "inputs": {
+      "image1": "6.image",
+      "prompt1": "7.prompt",
+      "image2": "33.image",
+      "image3": "34.image",
+      "video1": "35.file"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "7.width": 768,
+      "7.height": 960,
+      "7.length": 107,
+      "7.ref_image_size": "match",
+      "8.scheduler": "simple",
+      "8.steps": 20,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "16.format.codec.encoding.crf": 14.0,
+      "30.strength": 0.7,
+      "30.start_percent": 0.0,
+      "30.end_percent": 1.0,
+      "32.frame_idx": 0,
+      "37.upscale_method": "bilinear",
+      "37.width": 768,
+      "37.height": 960,
+      "37.crop": "center"
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors"
+    ],
+    "nodes": 24,
+    "note": "image1 是构图首图，image2、3 为身份参考；video1 只读骨架，模型生成新声音。"
+  },
+  "cw-pose": {
+    "title": "H3 长视频 · 全段骨架控制与窗口细化",
+    "source": "DSH/Window-CW/long_00001_.mp4",
+    "inputs": {
+      "video1": "20.file",
+      "image1": "6.image",
+      "image2": "33.image",
+      "image3": "34.image",
+      "prompt1": "7.prompt"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "7.width": 480,
+      "7.height": 608,
+      "7.length": 481,
+      "7.ref_image_size": "match",
+      "8.scheduler": "simple",
+      "8.steps": 4,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "16.format.codec.encoding.crf": 14.0,
+      "30.strength": 0.85,
+      "30.start_percent": 0.0,
+      "30.end_percent": 1.0,
+      "5.strength_model": 1.0,
+      "40.context_length": 124,
+      "40.context_overlap": 5,
+      "40.fuse_method": "pyramid",
+      "41.step": 3,
+      "45.length": 480,
+      "46.duration": 20.0
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors",
+      "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+    ],
+    "nodes": 31,
+    "note": "video1 是 24 fps 骨架图视频，原片用 motion-long。image1 为首图，image2、3 是按左右排序的肖像。prompt1 描述全段动作。自动匹配帧数，输出新声音。",
+    "edits": [
+      "参考时长自动对齐，窗口与控制分支分开"
+    ]
+  },
+  "cw-drama": {
+    "title": "剧情重演 · 关键帧、骨架与对白",
+    "source": "Duohuan-CW/sound_00001_.mp4",
+    "inputs": {
+      "video1": "20.file",
+      "image1": "6.image",
+      "image2": "33.image",
+      "image3": "34.image",
+      "prompt1": "7.prompt",
+      "audio1": "70.audio",
+      "image4": "50.image",
+      "image5": "52.image",
+      "image6": "54.image",
+      "image7": "56.image",
+      "image8": "64.image",
+      "image9": "66.image",
+      "image10": "58.image",
+      "image11": "60.image",
+      "image12": "62.image"
+    },
+    "outputs": {
+      "out1": [
+        "16",
+        "video"
+      ]
+    },
+    "params": {
+      "7.width": 384,
+      "7.height": 672,
+      "7.length": 464,
+      "7.ref_image_size": "match",
+      "8.scheduler": "simple",
+      "8.steps": 4,
+      "8.denoise": 1.0,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "16.format.codec.encoding.crf": 14.0,
+      "30.strength": 0.85,
+      "30.start_percent": 0.0,
+      "30.end_percent": 1.0,
+      "5.strength_model": 1.0,
+      "40.context_length": 124,
+      "40.context_overlap": 5,
+      "40.fuse_method": "pyramid",
+      "41.step": 3,
+      "45.length": 449,
+      "46.duration": 18.708333333333332
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_fun_controlnet_union_pruned_int8_convrot.safetensors",
+      "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+    ],
+    "nodes": 49,
+    "note": "原片用 drama，已有骨架用 cw-drama。首图 image1，角色肖像依次为 image2、image3，可省略末尾肖像。guides 按时间列出 frame、image 和可选 note。sound 默认 original，需 audio1 整轨。guide 只引导，generate 省略 audio1。见 wiki drama。",
+    "edits": [
+      "去除项目文件名、提示和种子，按 guides 动态组织画面引导，支持选择音轨和肖像数量"
+    ],
+    "guide_nodes": [
+      [
+        "51",
+        "50",
+        102
+      ],
+      [
+        "53",
+        "52",
+        130
+      ],
+      [
+        "55",
+        "54",
+        152
+      ],
+      [
+        "57",
+        "56",
+        244
+      ],
+      [
+        "65",
+        "64",
+        253
+      ],
+      [
+        "67",
+        "66",
+        263
+      ],
+      [
+        "59",
+        "58",
+        275
+      ],
+      [
+        "61",
+        "60",
+        284
+      ],
+      [
+        "63",
+        "62",
+        398
+      ]
+    ]
+  }
+}

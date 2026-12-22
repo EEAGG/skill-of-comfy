@@ -1,0 +1,247 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "{{video1}}"
+    }
+  },
+  "2": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "{{video2}}"
+    }
+  },
+  "4": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "3",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "{{video3}}"
+    }
+  },
+  "6": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "5",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 0,
+      "length": 72,
+      "image": [
+        "2",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 9,
+      "length": 25,
+      "image": [
+        "4",
+        0
+      ]
+    }
+  },
+  "12": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 93,
+      "length": 65,
+      "image": [
+        "6",
+        0
+      ]
+    }
+  },
+  "13": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "batch_index": 182,
+      "length": 78,
+      "image": [
+        "2",
+        0
+      ]
+    }
+  },
+  "21": {
+    "class_type": "BatchImagesNode",
+    "inputs": {
+      "images.image0": [
+        "10",
+        0
+      ],
+      "images.image1": [
+        "11",
+        0
+      ],
+      "images.image2": [
+        "12",
+        0
+      ],
+      "images.image3": [
+        "13",
+        0
+      ]
+    }
+  },
+  "30": {
+    "class_type": "TrimAudioDuration",
+    "inputs": {
+      "start_index": 0.0,
+      "duration": 6.75,
+      "audio": [
+        "2",
+        1
+      ]
+    }
+  },
+  "31": {
+    "class_type": "TrimAudioDuration",
+    "inputs": {
+      "start_index": 7.58333,
+      "duration": 3.25,
+      "audio": [
+        "2",
+        1
+      ]
+    }
+  },
+  "32": {
+    "class_type": "AudioConcat",
+    "inputs": {
+      "direction": "after",
+      "audio1": [
+        "30",
+        0
+      ],
+      "audio2": [
+        "31",
+        0
+      ]
+    }
+  },
+  "33": {
+    "class_type": "EmptyAudio",
+    "inputs": {
+      "duration": 2.7,
+      "sample_rate": 32000,
+      "channels": 2
+    }
+  },
+  "34": {
+    "class_type": "TrimAudioDuration",
+    "inputs": {
+      "start_index": 0.0,
+      "duration": 0.8,
+      "audio": [
+        "4",
+        1
+      ]
+    }
+  },
+  "35": {
+    "class_type": "AudioConcat",
+    "inputs": {
+      "direction": "after",
+      "audio1": [
+        "33",
+        0
+      ],
+      "audio2": [
+        "34",
+        0
+      ]
+    }
+  },
+  "36": {
+    "class_type": "AudioAdjustVolume",
+    "inputs": {
+      "volume": -8,
+      "audio": [
+        "35",
+        0
+      ]
+    }
+  },
+  "37": {
+    "class_type": "AudioMerge",
+    "inputs": {
+      "merge_method": "add",
+      "audio1": [
+        "32",
+        0
+      ],
+      "audio2": [
+        "36",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "AudioAdjustVolume",
+    "inputs": {
+      "volume": -2,
+      "audio": [
+        "37",
+        0
+      ]
+    }
+  },
+  "23": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "fps": 24.0,
+      "bit_depth": "auto",
+      "color_space": "sRGB",
+      "chroma_subsampling": "auto",
+      "codec": "none",
+      "images": [
+        "21",
+        0
+      ],
+      "audio": [
+        "22",
+        0
+      ]
+    }
+  },
+  "24": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "{{out1}}",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "re-encode",
+      "format.codec.encoding.crf": 15.0,
+      "video": [
+        "23",
+        0
+      ]
+    }
+  }
+}

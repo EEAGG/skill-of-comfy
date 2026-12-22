@@ -1,0 +1,317 @@
+"""Reproducible graph composition, bounded status reports and resumable execution."""
+import hashlib, json, time, uuid, shutil, secrets, sys, subprocess
+from urllib.parse import quote
+from urllib.error import HTTPError
+from pathlib import Path
+from instance import STATE, INPUT, OUTPUT, ensure, lock, load, profile, require, request
+from checks import safe, validate
+import windows, contracts, drama
+from library import LOOKS
+
+ROOT=Path(__file__).resolve().parents[1]
+ASSETS=ROOT/"assets"
+WIKI=ROOT/"wiki"
+CAT=json.loads(load(WIKI/"catalog.json"))
+
+def dump(path, obj, exclusive=False):
+    path.parent.mkdir(exist_ok=True,parents=True)
+    data=json.dumps(obj,ensure_ascii=False,indent=2)+"\n"
+    if exclusive:
+        with path.open("x",encoding="utf8") as f:f.write(data)
+    else:
+        tmp=path.with_suffix(".writing")
+        tmp.write_text(data,encoding="utf8")
+        tmp.replace(path)
+
+def name_ok(s):
+    import re
+    require(isinstance(s,str) and re.fullmatch("[A-Za-z0-9_-]{1,60}",s),f"Invalid step id {s}")
+    return s
+
+def item(name):
+    require(name in CAT,"Unknown template "+str(name)+". Use find")
+    return CAT[name]
+
+def draft(names, seconds=None, size=None, preset=None, look=None, source=None, guides=None, sound=None):
+    chain=names[0] if len(names)==1 else None
+    names={"drama":["pose-map","cw-drama"],"motion-long":["pose-map","cw-pose"],"motion-reuse":["pose-map","pose-replay"],"cast-talk":["duo","dialogue"],
+           "style-motion":["krea-pair","pose"]}.get(chain,names)
+    if names==["20s"]:
+        require(seconds is None or windows.frame_count(seconds)==480,"For custom durations use keys5 cw-story --seconds N")
+        names=["keys5","cw-story"]
+    if names==["keys5","cw-story"]:
+        keys=["keys","film"]
+    else:
+        keys=["p"+str(i+1) for i in range(len(names))]
+    require(seconds is None or any(name.startswith("cw-") for name in names),"--seconds needs a cw-* video step")
+    if size is not None:
+        require(any(name.startswith("cw-") for name in names),"--size needs a cw-* video step")
+        width,height=map(int,size.lower().split('x'))
+        require(all(32<=v<=16384 and v%32==0 for v in (width,height)), "Use WxH in multiples of 32")
+    steps=[]
+    for i,(key,name) in enumerate(zip(keys,names)):
+        info=item(name)
+        fields=drama.plan_slots(info) if name=='cw-drama' else info['inputs']
+        args={slot:"" for slot in fields}
+        if key=="film":
+            args.update({f"image{n}":f"@keys.out{n}" for n in range(1,6)})
+        edits=windows.timing(name,seconds) if seconds is not None and name.startswith("cw-") else {}
+        if size and (name.startswith("cw-") or key=="keys"):
+            for field in info["params"]:
+                if field.endswith(".width"): edits[field]=width
+                if field.endswith(".height"): edits[field]=height
+        steps.append({"id":key,"use":name,"in":args,"set":edits})
+    if chain in ("motion-reuse","motion-long","drama"):
+        steps[1]["in"]["video1"]="@p1.out1"
+    if chain in ("style-motion","cast-talk"):
+        steps[1]["in"]["image1"]="@p1.out1"
+        w,h=(960,1216) if chain=="style-motion" else (1792,1024)
+        for field in item(names[0])["params"]:
+            if field.endswith(".width"):steps[0]["set"][field]=w
+            if field.endswith(".height"):steps[0]["set"][field]=h
+    if preset:
+        targets=[s for s in steps if preset in contracts.PRESETS and s["use"] in contracts.PRESETS[preset][0]]
+        require(len(targets)==1,"Preset needs one matching step. Use params NAME or put preset on a specific step")
+        targets[0]["preset"]=preset
+    if look:
+        targets=[s for s in steps if 'prompt1' in s['in']]
+        require(look in LOOKS and targets,"Use looks to choose an art direction for steps with prompts")
+        for s in targets:s['look']=look
+    drama.prepare(steps,source,guides,sound,stage)
+    return {"seed":secrets.randbelow(2**42),"steps":steps}
+
+def compile_plan(plan, runid):
+    require(set(plan)<= {"seed","steps"} and plan.get("steps"),"Expected seed and nonempty steps")
+    seed=plan.get("seed")
+    require(type(seed)==int and 0<=seed<2**63,"Use integer seed in [0,2^63)")
+    jobs={}
+    for si,step in enumerate(plan["steps"]):
+        extra={"guides","sound"} if step.get('use')=='cw-drama' else set()
+        require(set(step)<=({"id","use","in","set","preset","motion_audio","look"}|extra),"Unknown step field")
+        key=name_ok(step["id"])
+        require(key not in jobs, "Duplicate step "+key)
+        name=step["use"]
+        spec=item(name)
+        args=step["in"]
+        if 'look' in step:
+            require(step['look'] in LOOKS and "prompt1" in args,key+" needs a valid look and prompt slot")
+        g=json.loads(load(ASSETS/(name+".json")))
+        slots=spec["inputs"]
+        if name=="cw-drama":slots,args=drama.bind(step,spec,g)
+        require(args.keys()==slots.keys(),key+" requires "+str(list(slots)))
+        refs={}
+        for slot,field in slots.items():
+            v=args[slot]
+            require(isinstance(v,str) and v.strip(),f"{key} fill {slot}")
+            node,k=field.split(".",1)
+            if slot.startswith("prompt"):
+                if 'look' in step:v=v.rstrip()+" "+LOOKS[step['look']][1]
+            else:
+                if v.startswith("@"):
+                    src,port=v[1:].split(".",1)
+                    require(src in jobs and port in jobs[src]['outputs'],f"{key} unknown earlier output {v}")
+                    require(slot.startswith(jobs[src]['outputs'][port][1]),f"{key} wrong media type {v}")
+                    refs[field]=v
+                else:
+                    require(safe(INPUT,v).is_file(),f"{key} missing shared input: {v}. Use stage")
+            g[node]["inputs"][k]=v
+        for out,(node,kind) in spec["outputs"].items():
+            g[node]['inputs']['filename_prefix']=f"DSH/{runid}/{key}_{out}"
+        for ni,n in enumerate(g.values()):
+            for k in ("seed","noise_seed"):
+                if k in n['inputs']:n['inputs'][k]=seed+si*1000+ni
+        contracts.configure(name,step,g)
+        if name in contracts.LONG_POSE:
+            frames=contracts.pose_frames(g,jobs)
+            if frames is not None:
+                for field,v in windows.pose_timing(frames).items():
+                    i,k=field.split(".",1)
+                    g[i]["inputs"][k]=v
+            else:
+                require("45.length" in step.get("set",{}),"Specify --seconds when the source duration is not known")
+        for field,v in step.get("set",{}).items():
+            node,k=field.split(".",1)
+            require(field in spec["params"] and node in g,key+" unavailable parameter "+field+"; use params "+name)
+            contracts.parameter(field,v,spec["params"][field])
+            g[node]["inputs"][k]=v
+        contracts.check(name,g,tuple(refs.values()),step.get("motion_audio"))
+        contracts.links(name,g,jobs,refs)
+        if name.startswith("cw-"):
+            windows.check(g)
+        if name in ["ending","segment"]:
+            length=g["15"]["inputs"]["length"]
+            require(length<=g["7"]["inputs"]["length"] and abs(g["16"]["inputs"]["duration"]-length/g["17"]["inputs"]["fps"])<.0001,key+" inconsistent frame/audio trim")
+        jobs[key]={"graph":g,"outputs":spec["outputs"],"refs":refs,"use":name}
+    return jobs
+
+def stage(file):
+    p=Path(file).resolve(strict=True)
+    require(p.is_file() and p.stat().st_size>0,"Missing/empty media")
+    ext=p.suffix.lower()
+    require(ext in ('.png','.jpg','.jpeg','.webp','.bmp','.gif','.tif','.tiff','.mp4','.mov','.mkv','.webm','.wav','.mp3','.ogg','.m4a','.flac','.aac'),"Unsupported input type")
+    if p.parent==INPUT.resolve():return p.name
+    with p.open('rb') as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
+    dest=safe(INPUT,'dsh_'+digest[:32]+ext)
+    with lock('stage'):
+        if not dest.exists():
+            tmp=dest.with_name(dest.name+"."+uuid.uuid4().hex+".part")
+            shutil.copyfile(p,tmp)
+            tmp.rename(dest)
+        with dest.open('rb') as f:require(hashlib.file_digest(f,"sha256").hexdigest()==digest,"Staged content changed")
+    return dest.name
+
+def summary(pid,r):
+    files={}
+    for key,node in r.get("outputs",{}).items():
+        for entries in node.values():
+            if not isinstance(entries,list):continue
+            for x in entries:
+                if not isinstance(x,dict) or x.get("type")!="output" or not x.get("filename"):continue
+                f=safe(OUTPUT,str(Path(x.get("subfolder",""))/x["filename"]))
+                if f.is_file() and f.stat().st_size:files.setdefault(str(key),[]).append(str(f))
+    st=r.get("status",{})
+    result=dict(id=pid,status=st.get("status_str"),nodes=len(r["prompt"][2]),files=files,
+                output_files=[p for paths in files.values() for p in paths])
+    for typ,detail in st.get("messages",[]):
+        if typ in ("execution_error","execution_interrupted"):
+            result["error"]={k:str(detail[k])[:350] for k in ("node_id","node_type","exception_type","exception_message") if k in detail}
+    return result
+
+def history(pid):
+    if pid!="latest":
+        require(str(uuid.UUID(pid))==pid,"Use the complete prompt UUID")
+    records=request("/history?max_items=1" if pid=="latest" else "/history/"+quote(pid,safe=""))
+    return next(iter(records.items()),(pid,None))
+
+def wait(pid,seconds):
+    end=time.monotonic()+seconds
+    while True:
+        _,r=history(pid)
+        if r:return summary(pid,r)
+        q=request("/queue")
+        status=next((s for s in ["running","pending"] if any(row[1]==pid for row in q["queue_"+s])),"unknown")
+        if status=="unknown":
+            _,r=history(pid)
+            if r:return summary(pid,r)
+        if status=="unknown" or time.monotonic()>=end:
+            return dict(id=pid,status=status,next="wait with this ID; do not submit again")
+        time.sleep(min(5,max(0,end-time.monotonic())))
+
+def enqueue(g,pid):
+    try:
+        r=request("/prompt",{"prompt":g,"prompt_id":pid})
+    except HTTPError as e:
+        raw=e.read()
+        file=STATE/(pid+".error.json")
+        file.write_bytes(raw)
+        try:
+            data=json.loads(raw)
+        except ValueError:
+            raise ValueError(f"HTTP {e.code} {file}") from None
+        errors=[(k,v.get("class_type"),err.get("details",err.get("message",""))[:200])
+            for k,v in data.get("node_errors",{}).items() for err in v["errors"]]
+        raise ValueError(f"HTTP {e.code} {errors[:3] or str(data.get('error'))[:240]} details={file}") from None
+    except (OSError,ValueError) as e:
+        raise ValueError(f"Unconfirmed request {pid}. Use wait; do not resend. {e}") from None
+    require(r.get("prompt_id")==pid,f"Unexpected server id: {r.get('prompt_id')}. Check queue before retry")
+    return r
+
+def resolve(job,results):
+    g=json.loads(json.dumps(job["graph"]))
+    for field,ref in job["refs"].items():
+        src,port=ref[1:].split(".",1)
+        node,k=field.split(".",1)
+        g[node]["inputs"][k]=stage(results[src][port])
+    return g
+
+def process(path, mode, seconds, online, raw=False):
+    data=json.loads(load(path))
+    graph=data.get("prompt",data) if raw else None
+    key=hashlib.sha256(str(path.resolve()).casefold().encode()).hexdigest()[:24]
+    folder=path.parent/(path.name+".dsh")
+    statefile=folder/"state.json"
+    with lock("plan-"+key,1):
+        runid=uuid.uuid4().hex[:12]
+        if mode=="resume":
+            state=json.loads(load(statefile))
+            runid=state["run"]
+        jobs={"job":{"graph":graph,"outputs":{},"refs":{},"use":"custom"}} if raw else compile_plan(data,runid)
+        fingerprint=hashlib.sha256(json.dumps(jobs,ensure_ascii=False).encode()).hexdigest()
+        if mode=="resume":
+            require(fingerprint==state["fingerprint"],"Plan or template changed. Keep the original for resume")
+        if mode=="submit":
+            require(not statefile.exists(),"Already started. Use --resume, or create a new plan/file for a fresh run")
+        if online:
+            instance=ensure(mode=="submit")
+            require(instance["ready"],"Offline. Use ensure; do not re-submit pending jobs")
+        for job in jobs.values():
+            validate(job["graph"],online,tuple(job["refs"].values()))
+        if mode=="check":
+            return dict(submitted=False,check="live schema" if online else "offline",steps=list(jobs),
+                        timelines={k:windows.check(j["graph"]) for k,j in jobs.items() if j["use"].startswith("cw-")},
+                        nodes=sum(len(j["graph"]) for j in jobs.values()))
+        require(online,"Live checks required")
+        if mode=="submit":
+            state={"run":runid,"fingerprint":fingerprint,"steps":{}}
+            dump(statefile,state,True)
+        previous={}
+        for name,job in jobs.items():
+            row=state['steps'].get(name)
+            if row and row.get("done"):
+                previous[name]=row["artifacts"]
+                continue
+            if row is None:
+                g=resolve(job,previous)
+                contracts.check(job["use"],g,expected=next((s.get("motion_audio") for s in data.get("steps",[]) if s["id"]==name),None) if not raw else None)
+                validate(g)
+                live=ensure()
+                require(live.get("pid")==instance["pid"],"Server changed. Resume only after checking previous IDs")
+                pid=str(uuid.uuid4())
+                dump(folder/(name+".api.json"),g)
+                row=state["steps"][name]={"id":pid}
+                dump(statefile,state)
+                response=enqueue(g,pid)
+                if response.get('node_errors'):
+                    raise ValueError(f"Partial validation {pid}. Check history before continuing")
+                if raw and not seconds:return response
+            r=wait(row["id"],seconds)
+            if r["status"]!="success":
+                return dict(step=name,state=str(statefile),**r)
+            artifacts={}
+            for slot,(node,kind) in job["outputs"].items():
+                paths=r['files'].get(node,[])
+                require(len(paths)==1, f"{name} missing or ambiguous {slot} in history {r['id']}")
+                artifacts[slot]=paths[0]
+            row.update(done=True,artifacts=artifacts,files=r["output_files"])
+            dump(statefile,state)
+            previous[name]=artifacts
+        final=list(state["steps"].values())[-1]
+        result=dict(status="success",id=final["id"],state=str(statefile.resolve()),steps=len(jobs),output_files=final["files"])
+        for file in final["files"]:
+            p=Path(file)
+            require(p.is_file() and p.stat().st_size, "Missing completed output: "+file)
+            if p.suffix.lower() in (".mp4",".mov",".webm",".mkv"):
+                media=probe(p)
+                result.setdefault("media",{})[p.name]=media
+                last=list(jobs.values())[-1]
+                if last["use"].startswith("cw-"):
+                    graph=last["graph"]
+                    timeline=windows.check(graph)
+                    canvas=graph["7" if last["use"] in contracts.LONG_POSE else "30"]["inputs"]
+                    require(media["frames"]==timeline["frames"] and abs(media["fps"]-24)<0.001
+                            and media["seconds"] is not None and abs(media["seconds"]-timeline["frames"]/24)<0.042
+                            and (media["width"],media["height"])==(canvas["width"],canvas["height"])
+                            and media["audio"],f"Output mismatch. Inspect saved file {file}: {media}")
+                    result["timeline"]=timeline
+        return result
+
+def probe(path):
+    code = """import av,json,sys
+with av.open(sys.argv[1]) as m:
+ v=m.streams.video[0]
+ print(json.dumps(dict(width=v.codec_context.width,height=v.codec_context.height,fps=float(v.average_rate or 0),
+ frames=v.frames,seconds=float(v.duration*v.time_base) if v.duration else None,audio=[a.codec_context.name for a in m.streams.audio])))
+"""
+    py=profile()[1]
+    return json.loads(subprocess.check_output([str(py),"-I","-B","-c",code,str(path.resolve(strict=True))],
+        timeout=30,creationflags=subprocess.CREATE_NO_WINDOW))

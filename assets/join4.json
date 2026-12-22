@@ -1,0 +1,62 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "{{video1}}"
+    }
+  },
+  "2": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "{{video2}}"
+    }
+  },
+  "3": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "{{video3}}"
+    }
+  },
+  "4": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "{{video4}}"
+    }
+  },
+  "5": {
+    "class_type": "ConcatenateVideo",
+    "inputs": {
+      "videos.video0": [
+        "1",
+        0
+      ],
+      "videos.video1": [
+        "2",
+        0
+      ],
+      "videos.video2": [
+        "3",
+        0
+      ],
+      "videos.video3": [
+        "4",
+        0
+      ],
+      "codec": "auto"
+    }
+  },
+  "6": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "5",
+        0
+      ],
+      "filename_prefix": "{{out1}}",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "re-encode",
+      "format.codec.encoding.crf": 10.0
+    }
+  }
+}

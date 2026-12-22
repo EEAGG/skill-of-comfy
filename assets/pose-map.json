@@ -1,0 +1,107 @@
+{
+  "20": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "{{video1}}"
+    }
+  },
+  "21": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "20",
+        0
+      ]
+    }
+  },
+  "22": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "rt_detr_v4-x-hgnet_fp16.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "23": {
+    "class_type": "RTDETR_detect",
+    "inputs": {
+      "model": [
+        "22",
+        0
+      ],
+      "image": [
+        "21",
+        0
+      ],
+      "threshold": 0.4,
+      "class_name": "person",
+      "max_detections": 2
+    }
+  },
+  "24": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sdpose_wholebody_fp16.safetensors"
+    }
+  },
+  "25": {
+    "class_type": "SDPoseKeypointExtractor",
+    "inputs": {
+      "model": [
+        "24",
+        0
+      ],
+      "vae": [
+        "24",
+        2
+      ],
+      "image": [
+        "21",
+        0
+      ],
+      "bboxes": [
+        "23",
+        0
+      ],
+      "batch_size": 4
+    }
+  },
+  "26": {
+    "class_type": "SDPoseDrawKeypoints",
+    "inputs": {
+      "keypoints": [
+        "25",
+        0
+      ],
+      "draw_body": true,
+      "draw_hands": true,
+      "draw_face": true,
+      "draw_feet": false,
+      "draw_head": true,
+      "stick_width": 3,
+      "face_point_size": 2,
+      "score_threshold": 0.3
+    }
+  },
+  "27": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "26",
+        0
+      ],
+      "fps": 24
+    }
+  },
+  "28": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "27",
+        0
+      ],
+      "filename_prefix": "{{out1}}",
+      "format": "auto",
+      "codec": "auto"
+    }
+  }
+}
