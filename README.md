@@ -34,3 +34,7 @@ Set-Location skill-of-comfy
 用 `stage` 暂存外部素材。在计划中填写动作片、首图、角色参考、提示词和各引导图。默认声音模式需要完整的同步音轨。仅设计时用 `.\comfy.cmd plan film.json` 检查计划。确定要生成时用 `--submit` 提交，超时后用同一文件加 `--resume` 接续。
 
 如果通过 Agent 使用，把包含 [SKILL.md](SKILL.md) 的仓库根目录作为技能目录。建议把实际项目计划和输出保存在仓库外。
+
+## 开源许可
+
+本项目采用 [MIT License](LICENSE)。模型、第三方软件及用户素材遵循其各自的许可条款。
