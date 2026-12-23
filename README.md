@@ -1,17 +1,30 @@
 # skill-of-comfy
 
-面向 Windows 上 ComfyUI Desktop 的本地 Agent 技能。按目标选择工作流，填入自己的素材、提示与参数，再由脚本检查节点、提交任务并记录结果。仓库包含 42 份常用模板和 4 份旧任务兼容模板。
+面向 Windows 上 ComfyUI Desktop 的本地 Agent 技能。按目标选择工作流，填入自己的素材、提示与参数，再由脚本检查节点、提交任务并记录结果。仓库包含 45 份常用模板和 4 份旧任务兼容模板。
 
 [技能入口](SKILL.md) · [工作流目录](wiki/index.md) · [参数与组合](wiki/compose.md) · [环境检查](wiki/instance.md)
+
+## 多素材与视频验收
+
+多段视频用 --sequence 声明剪辑顺序。后期成片用 finalize 绑定，再用 review --final 验收。反馈用 feedback 登记，report 恢复进度与交付证据。详见[制作、复用与反馈](wiki/production.md)。
+
+先用 `inventory` 记录原始素材，再用 `routes` 比较候选，填写 choice 后给 draft 加 `--inventory sources.json`。有两个及以上外部输入槽的计划提交前需要清单。渲染后自动扫描主视频，背景变化、黑场、定格等仅提供观察线索。Agent 对照原素材与创作意图，通过连续播放判断转场和衔接。`review --release` 核对验收证据，`inspect-video` 可以单独扫描其他视频。详见[素材与选型](wiki/planning.md)和[验收与修订](wiki/review.md)。
 
 ## 从任务出发
 
 | 想完成的任务 | 推荐入口 | 说明 |
 |---|---|---|
 | 生图、改图、设计布景 | `image`、`edit`、`krea-pair` | [美术与参考图](wiki/styles.md) |
+| 四视图、表情和多参考角色短片 | `character-sheet`、`cw-character` | [角色设定与分窗短片](wiki/character.md) |
 | 制作连续长镜头 | `20s`、`cw-story` | [Context Windows](wiki/20s.md) |
 | 提取骨架、迁移动作 | `pose-map`、`pose`、`motion-long` | [姿态控制](wiki/motion.md) · [长动作](wiki/pose-long.md) |
 | 重演多镜头剧情，控制道具和对白 | `drama`、`cw-drama` | [场景、关键帧和声音](wiki/drama.md) |
+
+## MiniMax H3 视频
+
+新视频草稿会提供模型专用的 `h3` 字段。脚本按编码节点组装提示词，`plan film.json --preview` 可离线查看各分支、窗口、引导帧和警告。渲染后用 `review` 记录检查范围，用 `revise` 建立修订版。旧计划不自动改写提示词。其他模型和非视频流程不需要这些字段。
+
+[H3 提示词与接线](wiki/h3.md) · [验收与修订](wiki/review.md) · [离线回归测试](tests/test_h3.py)
 
 ## 运行环境
 
@@ -28,7 +41,8 @@ git clone https://github.com/EEAGG/skill-of-comfy.git
 Set-Location skill-of-comfy
 .\comfy.cmd find 剧情
 .\comfy.cmd params cw-drama
-.\comfy.cmd draft film.json drama --guides "48,96,150"
+.\comfy.cmd wiki planning
+.\comfy.cmd wiki review
 ```
 
 用 `stage` 暂存外部素材。在计划中填写动作片、首图、角色参考、提示词和各引导图。默认声音模式需要完整的同步音轨。仅设计时用 `.\comfy.cmd plan film.json` 检查计划。确定要生成时用 `--submit` 提交，超时后用同一文件加 `--resume` 接续。

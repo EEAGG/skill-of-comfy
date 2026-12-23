@@ -20,6 +20,8 @@
 
 ## H3 REF2VA
 
+[角色设定与短片](character.md) 共用 AWQ、Ref2VA INT8 和视频 VAE。设定图用 er_sde、beta、10 步，无加速 LoRA。视频另接音频 VAE 和 REF2V Turbo 4step，使用 res_multistep、simple、4 步。
+
 长动作使用 [cw-pose](pose-long.md)，ControlNet 先控制完整时间轴，窗口只做后续细化。REF2VA INT8 配 AWQ、视频和音频 VAE。identity 直接用参考图保持人物外观，允许重构镜头。pose 系列另接 Fun ControlNet Union。pose 和 pose-hd 默认 REF2V Turbo 1.0 与 4 步，pose-cast、pose-replay 和 pose-hd 的 base20 使用无 Turbo 20 步。均为 simple、res_multistep。检测由 RT-DETR 与 SDPose WholeBody 完成，pose-map 可独立运行，预制骨架省略检测。[输入角色及动作控制](motion.md)。
 
 ## 特殊组合

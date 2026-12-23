@@ -46,6 +46,11 @@ HELP={
 }
 def hint(node,key):
     cls=node['class_type']
+    if cls=='SolidMask':return ('整张画布' if node['inputs']['value']==0 else '改动矩形')+'的尺寸 px。'
+    if cls=='MaskComposite':return '矩形左上角相对画布原点的像素偏移。'
+    if cls=='FeatherMask':return '从该边向内羽化的像素数，0 为硬边。'
+    if key=='scheduler' and node['inputs'][key]=='beta':return '角色设定图用 beta，配合 er_sde 和无 Turbo 的 Ref2VA。'
+    if key=='sampler_name' and node['inputs'][key]=='er_sde':return '角色设定图用 er_sde，先保持 beta 和 10 步。'
     if key=='strength_model':
         lora=node['inputs']['lora_name'].lower()
         if 'turbo' in lora:return '加速 LoRA 保持 1，与文件名指定步数配套。20 步版需移除并重接模型。'

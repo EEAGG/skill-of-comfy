@@ -51,6 +51,18 @@ def lock(name, seconds=100):
             f.seek(0)
             msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
+def launch_args(raw):
+    args = shlex.split(raw, posix=False)
+    # Desktop may already be running with its single configured exception.
+    # The helper never enables that exception on a fresh launch.
+    if args[-2:]==["--whitelist-custom-nodes","tela-comfyui"]:
+        args=args[:-2]
+    require(len(args)==8 and args[0]=="--listen" and args[1] in ("0.0.0.0","127.0.0.1")
+            and args[2:]==["--port","8188","--cuda-device","1","--offline","--disable-all-custom-nodes"],
+            "Desktop launch profile changed; review once before using this skill")
+    args[1]="127.0.0.1"
+    return args
+
 def profile():
     entries = [x for x in json.loads(load(DESK/"installations.json")) if x["name"]=="H3-Dual"]
     require(len(entries)==1 and entries[0]["status"]=="installed","Expected exactly one installed H3-Dual record")
@@ -65,12 +77,7 @@ def profile():
     maps = load(yaml).casefold().replace("/", "\\")
     for d in x["modelDirs"]:
         require(Path(d).is_dir() and d.casefold().replace("/", "\\") in maps, f"Desktop model mapping missing: {d}")
-    args = shlex.split(x["launchArgs"], posix=False)
-    require(args==["--listen","0.0.0.0","--port","8188","--cuda-device","1","--offline","--disable-all-custom-nodes"]
-            or args==["--listen","127.0.0.1","--port","8188","--cuda-device","1","--offline","--disable-all-custom-nodes"],
-            "Desktop launch profile changed; review once before using this skill")
-    # Desktop keeps its own bind setting. A helper-launched server needs only loopback.
-    args[1]="127.0.0.1"
+    args = launch_args(x["launchArgs"])
     return root, py, args+["--extra-model-paths-config",str(yaml),"--input-directory",str(INPUT),"--output-directory",str(OUTPUT)]
 
 def processes():
@@ -119,6 +126,14 @@ def inspect(pid, expected):
     stats=request("/system_stats",timeout=6)
     argv=stats["system"]["argv"]
     require(str(argv[0]).replace("\\","/").split("/")[-1].lower()=="main.py","Unexpected service entry")
+    white="--whitelist-custom-nodes"
+    require(not any(s.startswith(white+"=") for s in argv),"Unexpected custom node whitelist")
+    exceptions=[]
+    if white in argv:
+        j=argv.index(white)
+        require(argv.count(white)==1 and argv[j+1:j+2]==["tela-comfyui"] and
+                (len(argv)==j+2 or argv[j+2].startswith("--")), "Unexpected custom node whitelist")
+        exceptions=argv[j+1:j+2]
     for i,key in enumerate(expected):
         if not key.startswith("--"):
             continue
@@ -134,6 +149,7 @@ def inspect(pid, expected):
     # profile() already verified Desktop mappings. validate() checks the specific
     # loaders used by this plan, including jobs with no diffusion or text model.
     return dict(instance="H3-Dual", ready=True, pid=pid,version=stats["system"]["comfyui_version"],
+        custom_whitelist=exceptions,
         devices=[dict(name=d["name"],free_mib=d["vram_free"]//2**20) for d in stats["devices"]],
         running=[j[1] for j in queue["queue_running"]],pending=[j[1] for j in queue["queue_pending"]])
 

@@ -1,4 +1,19 @@
 {
+  "patch": {
+    "title": "原生矩形蒙版局部贴回",
+    "source": "雾灯 · 按钮与表情",
+    "edits": [],
+    "inputs": {"image1": "1.image", "image2": "2.image"},
+    "outputs": {"out1": ["8", "image"]},
+    "params": {
+      "3.width": 1152, "3.height": 640, "4.width": 405, "4.height": 310,
+      "5.left": 48, "5.top": 48, "5.right": 48, "5.bottom": 48,
+      "6.x": 380, "6.y": 300
+    },
+    "models": [],
+    "nodes": 8,
+    "note": "原图和改稿等大、对齐，按实际改动区域重填矩形与羽化。"
+  },
   "cw-story": {
     "title": "H3 长视频 · 五图四提示 Context Windows 分镜",
     "source": "DSH/H3_CW_test/cw20_00001_.mp4",
@@ -2036,5 +2051,181 @@
         398
       ]
     ]
+  },
+  "character-sheet": {
+    "title": "H3 角色设定 · 八图独立说明、四视图和四表情",
+    "source": "本地实跑的 AusBoss Character Sheet 原生改写版（双排设定图）",
+    "edits": [
+      "固定正面表情和上下拼版，默认 beta 10 步。",
+      "每列用 ImageCropV2 单独保存，便于后续步骤引用。"
+    ],
+    "inputs": {
+      "image1": "10.image",
+      "image2": "11.image",
+      "image3": "12.image",
+      "image4": "13.image",
+      "image5": "14.image",
+      "image6": "15.image",
+      "image7": "16.image",
+      "image8": "17.image",
+      "prompt1": "20.value",
+      "prompt2": "21.value",
+      "prompt3": "22.value",
+      "prompt4": "23.value",
+      "prompt5": "24.value",
+      "prompt6": "25.value",
+      "prompt7": "26.value",
+      "prompt8": "27.value",
+      "prompt9": "37.value",
+      "prompt10": "41.value",
+      "prompt11": "62.value",
+      "prompt12": "50.value",
+      "prompt13": "51.value",
+      "prompt14": "52.value",
+      "prompt15": "53.value"
+    },
+    "outputs": {
+      "out1": [
+        "75",
+        "image"
+      ],
+      "out2": [
+        "85",
+        "image"
+      ],
+      "out3": [
+        "91",
+        "image"
+      ],
+      "out4": [
+        "110",
+        "image"
+      ],
+      "out5": [
+        "111",
+        "image"
+      ],
+      "out6": [
+        "112",
+        "image"
+      ],
+      "out7": [
+        "113",
+        "image"
+      ],
+      "out8": [
+        "114",
+        "image"
+      ],
+      "out9": [
+        "115",
+        "image"
+      ],
+      "out10": [
+        "116",
+        "image"
+      ],
+      "out11": [
+        "117",
+        "image"
+      ]
+    },
+    "params": {
+      "4.noise_seed": 1009,
+      "5.sampler_name": "er_sde",
+      "7.scheduler": "beta",
+      "7.steps": 10,
+      "7.denoise": 1,
+      "70.ref_image_size": "max",
+      "80.ref_image_size": "max"
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors"
+    ],
+    "nodes": 77,
+    "note": "前八条逐图说明，随后是统一风格、全身构图、肖像构图和四种表情。out1–3 为两排和整版，out4–11 为单列。见 wiki character。"
+  },
+  "cw-character": {
+    "title": "H3 角色短片 · 九图独立说明、三段动作和五张关键帧",
+    "source": "本地实跑的 Ref2VA 单人动画短片（294 帧）",
+    "edits": [
+      "按库内时间线统一编号，三路尺寸与长度改为直填。",
+      "补入末端音画同步裁剪，允许 --seconds 调整时长。"
+    ],
+    "inputs": {
+      "image1": "100.image",
+      "image2": "101.image",
+      "image3": "102.image",
+      "image4": "103.image",
+      "image5": "104.image",
+      "image6": "105.image",
+      "image7": "106.image",
+      "image8": "107.image",
+      "image9": "108.image",
+      "image10": "110.image",
+      "image11": "111.image",
+      "image12": "112.image",
+      "image13": "113.image",
+      "image14": "114.image",
+      "prompt1": "40.value",
+      "prompt2": "41.value",
+      "prompt3": "42.value",
+      "prompt4": "43.value",
+      "prompt5": "44.value",
+      "prompt6": "45.value",
+      "prompt7": "46.value",
+      "prompt8": "47.value",
+      "prompt9": "48.value",
+      "prompt10": "58.value",
+      "prompt11": "60.value",
+      "prompt12": "61.value",
+      "prompt13": "62.value"
+    },
+    "outputs": {
+      "out1": [
+        "18",
+        "video"
+      ]
+    },
+    "params": {
+      "5.strength_model": 1,
+      "8.scheduler": "simple",
+      "8.steps": 4,
+      "8.denoise": 1,
+      "10.sampler_name": "res_multistep",
+      "11.noise_seed": 1009,
+      "15.length": 294,
+      "16.duration": 12.25,
+      "18.format.codec.encoding.crf": 14,
+      "21.context_length": 124,
+      "21.context_overlap": 39,
+      "21.fuse_method": "pyramid",
+      "21.sequential_steps": 0,
+      "21.carry_frames": 5,
+      "30.width": 1024,
+      "30.height": 576,
+      "30.length": 294,
+      "31.width": 1024,
+      "31.height": 576,
+      "31.length": 294,
+      "32.width": 1024,
+      "32.height": 576,
+      "32.length": 294,
+      "50.frame_idx": 104,
+      "51.frame_idx": 148,
+      "52.frame_idx": 189,
+      "53.frame_idx": -1
+    },
+    "models": [
+      "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "minimax_h3_video_vae_int8_convrot.safetensors",
+      "minimax_h3_audio_vae_fp32.safetensors",
+      "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"
+    ],
+    "nodes": 66,
+    "note": "image1–9 为三段共用参考，image10–14 按时间引导。prompt1–9 逐图说明，prompt10 统一镜头和声音，prompt11–13 分段动作。见 wiki character。"
   }
 }

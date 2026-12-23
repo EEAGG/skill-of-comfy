@@ -4,8 +4,8 @@ from urllib.parse import quote
 from urllib.error import HTTPError
 from pathlib import Path
 from instance import STATE, INPUT, OUTPUT, ensure, lock, load, profile, require, request
-from checks import safe, validate
-import windows, contracts, drama
+from checks import safe, validate, native_modules
+import windows, contracts, drama, h3
 from library import LOOKS
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -35,7 +35,7 @@ def item(name):
 def draft(names, seconds=None, size=None, preset=None, look=None, source=None, guides=None, sound=None):
     chain=names[0] if len(names)==1 else None
     names={"drama":["pose-map","cw-drama"],"motion-long":["pose-map","cw-pose"],"motion-reuse":["pose-map","pose-replay"],"cast-talk":["duo","dialogue"],
-           "style-motion":["krea-pair","pose"]}.get(chain,names)
+           "style-motion":["krea-pair","pose"],"asset-action":["duo","edit-awq","guide"]}.get(chain,names)
     if names==["20s"]:
         require(seconds is None or windows.frame_count(seconds)==480,"For custom durations use keys5 cw-story --seconds N")
         names=["keys5","cw-story"]
@@ -60,7 +60,14 @@ def draft(names, seconds=None, size=None, preset=None, look=None, source=None, g
             for field in info["params"]:
                 if field.endswith(".width"): edits[field]=width
                 if field.endswith(".height"): edits[field]=height
-        steps.append({"id":key,"use":name,"in":args,"set":edits})
+        step={"id":key,"use":name,"in":args,"set":edits}
+        form=h3.draft(json.loads(load(ASSETS/(name+".json"))),name)
+        if form is not None:step["h3"]=form
+        steps.append(step)
+    if names==["character-sheet","cw-character"]:
+        # Both rows, three-quarter view and the three expressive portraits.
+        for i,out in enumerate((1,2,5,9,10,11),1):
+            steps[1]["in"][f"image{i}"]=f"@p1.out{out}"
     if chain in ("motion-reuse","motion-long","drama"):
         steps[1]["in"]["video1"]="@p1.out1"
     if chain in ("style-motion","cast-talk"):
@@ -69,6 +76,14 @@ def draft(names, seconds=None, size=None, preset=None, look=None, source=None, g
         for field in item(names[0])["params"]:
             if field.endswith(".width"):steps[0]["set"][field]=w
             if field.endswith(".height"):steps[0]["set"][field]=h
+    if chain=="asset-action":
+        # Prepare a two-reference staging image, then edit a held state.
+        # Use the same target at the action cue and the end only when it should persist.
+        for s in steps[:2]:
+            s["set"].update({"5.width":1152,"5.height":640})
+        steps[1]["in"]["image1"]="@p1.out1"
+        steps[2]["in"].update(image1="@p1.out1",image2="@p2.out1",image3="@p2.out1")
+        steps[2]["set"].update({"7.width":576,"7.height":320,"7.length":124,"19.frame_idx":56})
     if preset:
         targets=[s for s in steps if preset in contracts.PRESETS and s["use"] in contracts.PRESETS[preset][0]]
         require(len(targets)==1,"Preset needs one matching step. Use params NAME or put preset on a specific step")
@@ -80,14 +95,33 @@ def draft(names, seconds=None, size=None, preset=None, look=None, source=None, g
     drama.prepare(steps,source,guides,sound,stage)
     return {"seed":secrets.randbelow(2**42),"steps":steps}
 
+def draft_info(plan):
+    """Show encoder and window assignments before prompts or media are filled."""
+    info={}
+    for step in plan["steps"]:
+        if "h3" not in step:continue
+        name=step["use"]
+        g=json.loads(load(ASSETS/(name+".json")))
+        for field,value in step["set"].items():
+            i,k=field.split(".",1)
+            g[i]["inputs"][k]=value
+        if name in contracts.LONG_POSE:
+            # Pose lengths and optional guides depend on the source, not the template example.
+            info[step["id"]]=h3.describe(g,"pose")
+            info[step["id"]]["timeline_pending"]="plan resolves the source duration and guides"
+        else:
+            info[step["id"]]=h3.describe(g,name)
+        h3.sources(info[step["id"]],name,item(name)["inputs"])
+    return info
+
 def compile_plan(plan, runid):
-    require(set(plan)<= {"seed","steps"} and plan.get("steps"),"Expected seed and nonempty steps")
+    require(set(plan)<= {"seed","steps","revision","materials","delivery"} and plan.get("steps"),"Expected seed and nonempty steps")
     seed=plan.get("seed")
     require(type(seed)==int and 0<=seed<2**63,"Use integer seed in [0,2^63)")
     jobs={}
     for si,step in enumerate(plan["steps"]):
         extra={"guides","sound"} if step.get('use')=='cw-drama' else set()
-        require(set(step)<=({"id","use","in","set","preset","motion_audio","look"}|extra),"Unknown step field")
+        require(set(step)<=({"id","use","in","set","preset","motion_audio","look","h3"}|extra),"Unknown step field")
         key=name_ok(step["id"])
         require(key not in jobs, "Duplicate step "+key)
         name=step["use"]
@@ -105,7 +139,8 @@ def compile_plan(plan, runid):
             require(isinstance(v,str) and v.strip(),f"{key} fill {slot}")
             node,k=field.split(".",1)
             if slot.startswith("prompt"):
-                if 'look' in step:v=v.rstrip()+" "+LOOKS[step['look']][1]
+                style_slot={"character-sheet":"prompt9","cw-character":"prompt10"}.get(name)
+                if 'look' in step and style_slot in (None,slot):v=v.rstrip()+" "+LOOKS[step['look']][1]
             else:
                 if v.startswith("@"):
                     src,port=v[1:].split(".",1)
@@ -134,6 +169,12 @@ def compile_plan(plan, runid):
             require(field in spec["params"] and node in g,key+" unavailable parameter "+field+"; use params "+name)
             contracts.parameter(field,v,spec["params"][field])
             g[node]["inputs"][k]=v
+        if "h3" in step:
+            policy=plan.get("materials",{}).get("continuity",{})
+            clips=plan.get("delivery",{}).get("clips",[plan["steps"][-1]["id"]])
+            if key in [c if isinstance(c,str) else c["step"] for c in clips] and policy.get("mode")=="fixed":
+                h3.scene(g,name,policy["scene"])
+            h3.compile_fields(g,name,step["h3"])
         contracts.check(name,g,tuple(refs.values()),step.get("motion_audio"))
         contracts.links(name,g,jobs,refs)
         if name.startswith("cw-"):
@@ -224,7 +265,8 @@ def resolve(job,results):
         g[node]["inputs"][k]=stage(results[src][port])
     return g
 
-def process(path, mode, seconds, online, raw=False):
+def process(path, mode, seconds, online, raw=False, preview=False, native_only=False, no_reuse=False):
+    require(not native_only or online, "Native node verification needs live schemas")
     data=json.loads(load(path))
     graph=data.get("prompt",data) if raw else None
     key=hashlib.sha256(str(path.resolve()).casefold().encode()).hexdigest()[:24]
@@ -235,29 +277,92 @@ def process(path, mode, seconds, online, raw=False):
         if mode=="resume":
             state=json.loads(load(statefile))
             runid=state["run"]
+            native_only=native_only or state.get("native_only",False)
         jobs={"job":{"graph":graph,"outputs":{},"refs":{},"use":"custom"}} if raw else compile_plan(data,runid)
         fingerprint=hashlib.sha256(json.dumps(jobs,ensure_ascii=False).encode()).hexdigest()
         if mode=="resume":
-            require(fingerprint==state["fingerprint"],"Plan or template changed. Keep the original for resume")
+            require(fingerprint==state["fingerprint"] and (state.get("plan") is None or state["plan"]==data),
+                    "Plan, review scope or template changed. Keep the original for resume")
         if mode=="submit":
             require(not statefile.exists(),"Already started. Use --resume, or create a new plan/file for a fresh run")
+        forms={} if raw else {s["id"]:s.get("h3") for s in data["steps"]}
+        reports={}
+        for step,job in jobs.items():
+            validate(job["graph"],False,tuple(job["refs"].values()))
+            if h3.encoders(job["graph"]) and not (mode=="resume" and forms.get(step) is None):
+                reports[step]=h3.audit(job["graph"],job["use"],forms.get(step),preview)
+                if not raw:
+                    from review import targets
+                    h3.sources(reports[step],job["use"],item(job["use"])["inputs"])
+                    reports[step]["review_targets"]=len(targets(reports[step], forms[step] or {}))
+        material_report=sequence=None
+        if not raw and mode!="resume":
+            import materials
+            final_key = data["steps"][-1]["id"]
+            last_job = jobs[final_key]
+            if (final_key not in reports and last_job["outputs"]["out1"][1]=="video"
+                    and last_job["use"]!="pose-map"):
+                # Edited footage has its own timing. For joins we only know the count after rendering.
+                cuts = [v["inputs"]["length"] for v in last_job["graph"].values()
+                        if v["class_type"]=="ImageFromBatch"]
+                reports[final_key]=dict(frames=sum(cuts) or None, fps=24 if cuts else None,
+                    audio_required=bool(cuts),warnings=[],kind="edit")
+            import delivery
+            sequence=delivery.timeline(data,reports)
+            material_report=materials.preflight(data,jobs,reports,CAT,ASSETS,INPUT,mode=="submit",sequence)
+        if not raw and mode!="resume":
+            from review import check_revision, graph_signature
+            render_id=graph_signature(jobs)
+            method_id=graph_signature(jobs,ignore_seed=True)
+            check_revision(data,reports,render_id,method_id)
+            delivery.apply_feedback(data,reports)
+        modules=None
         if online:
             instance=ensure(mode=="submit")
             require(instance["ready"],"Offline. Use ensure; do not re-submit pending jobs")
-        for job in jobs.values():
-            validate(job["graph"],online,tuple(job["refs"].values()))
+            native_only=native_only or bool(instance.get("custom_whitelist"))
+            if native_only:
+                modules=native_modules(job["graph"] for job in jobs.values())
+            for job in jobs.values():
+                validate(job["graph"],True,tuple(job["refs"].values()))
         if mode=="check":
+            details={k:dict(v) for k,v in reports.items() if v.get("kind")!="edit"}
+            edits={k:v for k,v in reports.items() if v.get("kind")=="edit"}
+            timelines={k:v.pop("timeline") for k,v in details.items() if "timeline" in v}
             return dict(submitted=False,check="live schema" if online else "offline",steps=list(jobs),
-                        timelines={k:windows.check(j["graph"]) for k,j in jobs.items() if j["use"].startswith("cw-")},
-                        nodes=sum(len(j["graph"]) for j in jobs.values()))
+                        **({"native_modules":modules} if modules else {}),
+                        **({"delivery":sequence} if sequence else {}),
+                        **({"materials":material_report} if material_report else {}),
+                        **({"video":edits} if edits else {}),
+                        timelines=timelines,nodes=sum(len(j["graph"]) for j in jobs.values()),
+                        **({"h3":details} if details else {}))
         require(online,"Live checks required")
         if mode=="submit":
             state={"run":runid,"fingerprint":fingerprint,"steps":{}}
+            if native_only:
+                state.update(native_only=True,native_modules=modules)
+            if not raw and (reports or material_report):
+                state["videos"]=reports
+                if sequence:state["delivery"]=sequence
+                state["render_id"]=render_id
+                state["method_id"]=method_id
+                state["plan"]=data
+                if material_report:state["materials"]=material_report
             dump(statefile,state,True)
+        if mode=="resume" and native_only and not state.get("native_only"):
+            state.update(native_only=True,native_modules=modules)
+            dump(statefile,state)
+        import reuse
+        if no_reuse and not raw:
+            state["no_reuse"]=True
+            dump(statefile,state)
+        reusable={} if raw or state.get("no_reuse") else reuse.parent(data)
         previous={}
         for name,job in jobs.items():
             row=state['steps'].get(name)
             if row and row.get("done"):
+                if row.get("hashes"):
+                    require(reuse.hashes(row["artifacts"])==row["hashes"],"Completed output changed. Do not resume")
                 previous[name]=row["artifacts"]
                 continue
             if row is None:
@@ -268,7 +373,17 @@ def process(path, mode, seconds, online, raw=False):
                 require(live.get("pid")==instance["pid"],"Server changed. Resume only after checking previous IDs")
                 pid=str(uuid.uuid4())
                 dump(folder/(name+".api.json"),g)
+                cache_key=None
+                if not raw:
+                    cache_key=reuse.signature(g,INPUT,instance,native_only)
+                    cached=reuse.match(reusable.get(name),cache_key,job["outputs"],data.get("revision",{}).get("run"))
+                    if cached:
+                        state["steps"][name]=cached
+                        previous[name]=cached["artifacts"]
+                        dump(statefile,state)
+                        continue
                 row=state["steps"][name]={"id":pid}
+                if cache_key:row["cache_key"]=cache_key
                 dump(statefile,state)
                 response=enqueue(g,pid)
                 if response.get('node_errors'):
@@ -283,10 +398,12 @@ def process(path, mode, seconds, online, raw=False):
                 require(len(paths)==1, f"{name} missing or ambiguous {slot} in history {r['id']}")
                 artifacts[slot]=paths[0]
             row.update(done=True,artifacts=artifacts,files=r["output_files"])
+            if not raw:row["hashes"]=reuse.hashes(artifacts)
             dump(statefile,state)
             previous[name]=artifacts
         final=list(state["steps"].values())[-1]
         result=dict(status="success",id=final["id"],state=str(statefile.resolve()),steps=len(jobs),output_files=final["files"])
+        result["reused"]=[k for k,row in state["steps"].items() if row.get("reused_from")]
         for file in final["files"]:
             p=Path(file)
             require(p.is_file() and p.stat().st_size, "Missing completed output: "+file)
@@ -303,6 +420,23 @@ def process(path, mode, seconds, online, raw=False):
                             and (media["width"],media["height"])==(canvas["width"],canvas["height"])
                             and media["audio"],f"Output mismatch. Inspect saved file {file}: {media}")
                     result["timeline"]=timeline
+        if state.get("videos") or state.get("h3"):
+            from review import pending
+            for k,info in state.get("videos",{}).items():
+                if info.get("frames") is None:
+                    f=Path(state["steps"][k]["artifacts"]["out1"])
+                    info["frames"]=result["media"][f.name]["frames"]
+                    require(info["frames"],"Video has no frame count. Use inspect-video")
+                    dump(statefile,state)
+            result["review"]=pending(path,state)
+            if state.get("plan"):
+                import delivery
+                result["delivery_ready"]=delivery.report(path)["delivery_ready"]
+                if state.get("delivery"):result["delivery"]=state["delivery"]
+            else:
+                result["delivery_ready"]=False
+            result["warnings"]={k:r["warnings"]+r.get("timeline",{}).get("warnings",[])
+                                for k,r in state.get("videos",state.get("h3",{})).items()}
         return result
 
 def probe(path):

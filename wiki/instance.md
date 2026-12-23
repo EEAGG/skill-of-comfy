@@ -1,5 +1,7 @@
 # H3-Dual 运行与故障处理
 
+plan 和 run 支持 --native-only，需要在线节点定义。当前源码识别 Desktop 已配置的单项 tela-comfyui 例外，在该实例上自动限制为本地原生节点。脚本自行启动时保持禁用自定义节点。不要改变用户现有的 Desktop 配置。
+
 所有 DSH 工作区使用同一入口和同一个 8188 服务。status 只检查。执行时 plan/run --submit 自动 ensure，已有合规服务会复用。需要单独准备实例时运行 ensure。不要直接执行 main.py，禁止自动换端口、切解释器、杀进程或禁用动态显存。
 
 脚本读取 Desktop 的 installations.json 和 instance-model-paths 映射，核对 H3-Dual 的 .venv、端口进程树、GPU 参数、离线与自定义节点开关、共享 input/output。由脚本启动时仅监听 127.0.0.1。Desktop 已有的正常实例可按原配置监听。脚本拉起的服务独立于 Desktop 窗口，Desktop 未必显示为自己管理的会话。启动锁位于用户 .dsh/state/comfyui-desktop。多个 DSH 进程同时请求时会串行检查。脚本不控制其他程序在外部强制启动新进程。

@@ -1,12 +1,15 @@
 """Intent routing and reusable art direction. All data lives beside the skill."""
 # Each family has one default and variations for other input sets.
 FAMILIES=[
+("patch","局部改稿贴回原图","贴回 蒙版 合成 修补 光晕 道具 表情 差分 保持背景","image1 为原图，image2 为对齐改稿。按 params patch 修改矩形和羽化，只合成选区。"),
+("character-sheet","角色四视图和表情图","人设 角色设定 三视图 转面 表情包 角色一致性 多参考图 独立提示词 动画 画风 character sheet turnaround","八张同风格参考逐图说明，先生成四视图再引用它做表情。见 wiki character。"),
+("cw-character","多参考角色短片","短视频 长视频 角色一致性 画风一致性 多参考图 独立提示词 四视图 表情图 关键帧 分窗 剧情 动画 context windows ref2va","九张共享参考、五张引导图和三段动作。默认 12.25 秒。见 wiki character。"),
 ("cw-drama","多镜头剧情与道具特写","剧情 短剧 重演 故事 表演 对白 画外音 原声 动作 关键帧 切镜 转场 道具 空镜 插镜 反打 手部 接触 多场景 长视频 ControlNet 夺还","有动作片用 drama，已有骨架用 cw-drama。guides 控制道具与场景，sound 选原声直通、节奏引导或新声音。见 wiki drama。"),
 ("cw-pose","按整段骨架生成长视频","动作 姿态 骨架 长视频 双人 controlnet 运动 跳舞 肢体 参考视频 context windows","原片用 motion-long 自动提取，已有骨架用 cw-pose。首图和两张肖像，完整动作先定形、窗口收尾。"),
 ("cw-story cw-keys cw-fl cw-i2v cw-t2v","连续长镜头","长视频 20秒 30秒 一镜到底 分镜 长片 舞蹈 芭蕾 context windows","五图分四段提示用 cw-story，共用一条提示用 cw-keys。首尾图、单图、纯文字各用 cw-fl、cw-i2v、cw-t2v。时长走 --seconds。"),
 ("image image-sakura image-awq","原创角色与场景底图","生图 动漫 插画 微细节 场景 概念图 赛璐璐 水墨","image 带微细节。平涂优先 image-sakura，指定 AWQ 用 image-awq。先写主体、位置和光源，再定材质。"),
 ("edit edit-sakura edit-awq","单图局部改稿","换装 场景 重绘 修图 人像 背景 风格迁移","image1 提供构图。先列保持不变的脸、机位及轮廓，再写一项改动。保持平面色块可选无微细节版本。"),
-("duo","两图分工合成","角色 双人 多人 合图 姿势 换场 身份","用 <Picture 1> 指定身份、体型和服装，用 <Picture 2> 指定姿势或背景。写清左右及遮挡顺序。"),
+("duo","两图分工合成","人物 角色 双人 多人 合图 姿势 换场 身份 道具 数字资产","用 <Picture 1> 指定身份、体型和服装，用 <Picture 2> 指定道具、姿势或背景。写清左右及遮挡顺序。"),
 ("keys5 extend2","同一场景的关键姿态序列","关键帧 续画 五图 分镜 跳舞","从文字创建五图用 keys5，已有 image1 续两图用 extend2。各 prompt 按时间顺序描述定格，锁定服饰、画幅和地平线。"),
 ("krea","写实空间与灯光设计","写实 摄影 建筑 室内 夜景 产品 电影","先指定景别、消失点与主光方向，再写人物或产品材质。原型竖构图，转横向须同时调整两处画布。"),
 ("krea-ref krea-pair krea-trio","参考画风和布景迁移","画风 风格 风格迁移 参考图 多人 合影 写实 换景 场景","按素材数选一到三图。建议依次交代主体、环境、材质风格。多图条件共同生效，提示须明确各图职责。"),
@@ -47,6 +50,10 @@ def find(cat,query):
     hits=[]
     extra={"cel":"动画 动漫 赛璐璐 平涂","ink":"水墨 国画","film":"夜景 电影","studio":"产品 静物 棚拍","interior":"室内 建筑","detail":"微细节 插画 纹理"}
     if words:
+        if all(w in "asset-action 人物 道具 物品 数字资产 机关 触发 按键 接触 保持 动画 短剧" for w in words):
+            hits.append("人物操作道具并保持 · draft 任务.json asset-action · wiki production")
+        if all(w in "动漫 长视频 动漫长视频流 短剧 分镜 剪接 资产 制作方法" for w in words):
+            hits.append("多镜头制作与验收 · wiki production")
         for key,(label,_,base,_) in LOOKS.items():
             if all(w in ' '.join((key,label,extra[key])) for w in words):
                 hits.append(label+" · "+base+" --look "+key)

@@ -9,7 +9,7 @@
 | 有原速排练或旧片，剧情依赖动作、道具、切镜、台词 | `drama` | 从原片提取一次骨架，再用 cw-drama 生成。准备新造型时换掉原片引导图。 |
 | 已经有按整段时间线绘制的骨架视频 | `cw-drama` | 直接复用 pose-map.out1 或 pose / pose-cast 的 out2。 |
 | 长动作主要看走位，只有首图和肖像 | `motion-long` 或 `cw-pose` | 不需要额外画面锚点，接受新声音。 |
-| 无动作片，只有文字、首尾图或分镜 | [cw-story 等](20s.md) | 用图和动作提示设计运动。不要用空视频伪造骨架。 |
+| 无动作片，只有文字、首尾图或分镜 | [分析素材与比较候选](planning.md) | 先区分时间锚点与参考素材，再比较工作流。不要用空视频伪造骨架。 |
 | 不超过 107 帧的短动作、单句对白、精确剪辑 | pose / guide / dialogue / cut-master | 短片选对应模板。要求逐帧硬切或物件像素不变时预留后期插镜。 |
 
 ## 从剧情事件挑关键帧
@@ -68,7 +68,17 @@ draft reuse.json cw-drama --guides "48,71,96,140,185" --sound guide
     "image2": "speaker.png",
     "image3": "listener.png",
     "audio1": "mix-10s.wav",
-    "prompt1": "沿用<Picture 1>的咖啡馆与座位。<Picture 2>是甲，<Picture 3>是乙。甲推给乙一封信，说‘给你’。切桌面，手收回，信封保持不动。甲在画外补充‘到家再拆’。切乙的反应，闭口点头。"
+    "prompt1": "Warm live-action café lighting. [Shot 1] A static two-shot frames <Subject 1> on the left sliding the envelope toward <Subject 2> and releasing it. In a soft low voice (S1) says <d>[Chinese] 给你</d>. [Shot 2] At 00:04.000, the camera cuts to the still envelope as the empty hand withdraws. The sender (S1) says in an off-screen voiceover <d>[Chinese] 到家再拆</d>. [Shot 3] At 00:07.700, the camera cuts to the listener nodding with lips closed."
+  },
+  "h3": {
+    "subject_definitions": "<Subject 1> is the sender from <Picture 2>.\n<Subject 2> is the listener from <Picture 3>.\n<Picture 1> establishes the café and seating in [Shot 1].",
+    "summary": "A sender leaves a letter for a friend in a café.",
+    "retention_analysis": "Preserve the café layout and both identities. Keep the same sealed envelope through the cut.",
+    "overall_soundscape": "Low café chatter and paper sliding over wood.",
+    "non_diegetic_music": "N/A",
+    "cues": [{"frame":71,"slot":"prompt1","object":"信封","before":"甲手中","after":"桌面"}],
+    "checks": ["信封只交接一次","切镜后信封静止"],
+    "review": "sample"
   },
   "guides": [
     {"frame":48,"image":"touch.png","note":"甲触碰信封"},

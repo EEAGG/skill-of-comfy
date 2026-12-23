@@ -3,14 +3,15 @@ from instance import INPUT, OUTPUT, request, require
 from pathlib import Path, PureWindowsPath
 from urllib.parse import quote
 from functools import lru_cache
-import re, math
+import re, math, ntpath
 
 MEDIA={"LoadImage":"image","LoadVideo":"file","LoadAudio":"audio"}
 
 def safe(base, rel):
     require(isinstance(rel,str) and rel.strip() and not PureWindowsPath(rel).anchor
             and not any(c in rel for c in ':*?"<>|') and '..' not in PureWindowsPath(rel).parts
-            and not PureWindowsPath(rel).is_reserved(),f"Use a relative path: {str(rel)[:100]}")
+            and not (ntpath.isreserved(rel) if hasattr(ntpath,"isreserved") else PureWindowsPath(rel).is_reserved()),
+            f"Use a relative path: {str(rel)[:100]}")
     p=(base/rel).resolve()
     require(p.is_relative_to(base.resolve()),"Path outside "+str(base))
     return p
@@ -50,6 +51,17 @@ def fields(defs, x, label, prefix=""):
                 require(option is not None,label+" invalid "+name)
                 yield from fields(option.get("inputs",{}),x,label,name+".")
             yield name,spec
+
+def native_modules(graphs):
+    """Check every class before the first enqueue, including later plan steps."""
+    modules={}
+    for cls in sorted({n["class_type"] for g in graphs for n in g.values()}):
+        s=schema(cls)
+        module=s.get("python_module") or ""
+        require(not s.get("api_node") and (module=="nodes" or module.startswith("comfy_extras.")),
+                f"Native nodes only: {cls} from {module or 'unknown module'}")
+        modules[cls]=module
+    return modules
 
 def validate(g,online=True,future=()):
     require(isinstance(g,dict) and g and all(isinstance(n,dict) and isinstance(n.get("class_type"),str)
@@ -106,6 +118,10 @@ def validate(g,online=True,future=()):
                 require(isinstance(v,str),desc+" requires string")
             elif kind=='BOOLEAN':
                 require(isinstance(v,bool),desc+" requires boolean")
+            elif kind=='BOUNDING_BOX' and opts.get('socketless'):
+                require(isinstance(v,dict) and set(v)=={'x','y','width','height'}
+                        and all(type(a)==int and a>=0 for a in v.values())
+                        and min(v['width'],v['height'])>0,desc+" invalid crop rectangle")
             elif kind not in ('*','COMFY_DYNAMICCOMBO_V3'):
                 raise ValueError(desc+" needs a link of type "+str(kind))
     require(not online or outputs, "No output node")

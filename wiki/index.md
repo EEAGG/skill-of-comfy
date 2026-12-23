@@ -1,13 +1,20 @@
 # 按目标选工作流
 
+多份原始素材先用 [清单与候选比较](planning.md) 再选下表的工作流。
+
+多步骤剪辑、成片验收、修订和复用见[制作与交付](production.md)。对齐图片的局部合成见 [patch](cards/patch.md)。
+
+制作 MiniMax H3 视频时先看 [H3 提示词](h3.md)，成片检查见[验收与修订](review.md)。其他模型沿用对应模板。
+
 [剧情与对白](drama.md) · [动作与骨架](motion.md) · [美术与场景](styles.md) · [连续长镜头](20s.md) · [组合](compose.md) · [模型选择](models.md) · [参数](parameters.md) · [诊断](instance.md)
 
-从 639 份本地 API 图按节点构成归纳出 48 类结构，再结合历史成片和现有模板按用途合并。每行一个目标，第一项是默认配方，同行按素材、画幅及模型差异选用。42 个常用模板和 4 个兼容模板均通过当前 H3-Dual 的节点检查与原生 validate_prompt。预检不代表已渲染，也不能保证新素材的画质或显存余量。
+从 639 份本地 API 图按节点构成归纳出 48 类结构，再结合历史成片和现有模板按用途合并。每行一个目标，第一项是默认配方，同行按素材、画幅及模型差异选用。44 个常用模板和 4 个兼容模板均通过当前 H3-Dual 的节点检查与原生 validate_prompt。预检不代表已渲染，也不能保证新素材的画质或显存余量。
 
 连续长镜头优先用 `draft film.json 20s`。动作素材复用用 `draft move.json motion-reuse`。多图布景接动作选 `style-motion`，双图合成接保留原声的对白选 `cast-talk`。
 
 | 目标 | 工作流卡片 | 选择和控制 |
 |---|---|---|
+| 角色设定与画风延续 | [character-sheet](cards/character-sheet.md) · [cw-character](cards/cw-character.md) | [逐图说明、五张关键帧和分窗验收](character.md)。已有设定图可直接做视频。 |
 | 剧情重演、道具插镜与对白 | [cw-drama](cards/cw-drama.md) | 原片用 drama，已有骨架用 cw-drama。按 [场景指南](drama.md) 选引导帧、人物动作与音轨。 |
 | 长视频跟随动作 | [cw-pose](cards/cw-pose.md) | 动作原片用 motion-long，已有骨架用 cw-pose。[全段控制和窗口细化](pose-long.md) |
 | 连续长镜头 | [cw-story](cards/cw-story.md) · [cw-keys](cards/cw-keys.md) · [cw-fl](cards/cw-fl.md) · [cw-i2v](cards/cw-i2v.md) · [cw-t2v](cards/cw-t2v.md) | 五图分四段提示用 cw-story，共用一条提示用 cw-keys。首尾图、单图、纯文字各用 cw-fl、cw-i2v、cw-t2v。时长走 --seconds。 |

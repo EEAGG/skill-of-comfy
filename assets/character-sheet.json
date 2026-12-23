@@ -1,0 +1,902 @@
+{
+  "1": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "2": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+  },
+  "3": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "4": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 1009
+    }
+  },
+  "5": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "er_sde"
+    }
+  },
+  "7": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "scheduler": "beta",
+      "steps": 10,
+      "denoise": 1
+    }
+  },
+  "10": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image1}}"
+    }
+  },
+  "11": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image2}}"
+    }
+  },
+  "12": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image3}}"
+    }
+  },
+  "13": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image4}}"
+    }
+  },
+  "14": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image5}}"
+    }
+  },
+  "15": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image6}}"
+    }
+  },
+  "16": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image7}}"
+    }
+  },
+  "17": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "{{image8}}"
+    }
+  },
+  "20": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt1}}"
+    }
+  },
+  "21": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt2}}"
+    }
+  },
+  "22": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt3}}"
+    }
+  },
+  "23": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt4}}"
+    }
+  },
+  "24": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt5}}"
+    }
+  },
+  "25": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt6}}"
+    }
+  },
+  "26": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt7}}"
+    }
+  },
+  "27": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt8}}"
+    }
+  },
+  "30": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "20",
+        0
+      ],
+      "string_b": [
+        "21",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "31": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "22",
+        0
+      ],
+      "string_b": [
+        "23",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "32": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "24",
+        0
+      ],
+      "string_b": [
+        "25",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "33": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "26",
+        0
+      ],
+      "string_b": [
+        "27",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "34": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "30",
+        0
+      ],
+      "string_b": [
+        "31",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "35": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "32",
+        0
+      ],
+      "string_b": [
+        "33",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "36": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "34",
+        0
+      ],
+      "string_b": [
+        "35",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "37": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt9}}"
+    }
+  },
+  "38": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "subject_definitions:"
+    }
+  },
+  "39": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "38",
+        0
+      ],
+      "string_b": [
+        "36",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "40": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "39",
+        0
+      ],
+      "string_b": [
+        "37",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "41": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt10}}"
+    }
+  },
+  "42": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "40",
+        0
+      ],
+      "string_b": [
+        "41",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "50": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt12}}"
+    }
+  },
+  "51": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt13}}"
+    }
+  },
+  "52": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt14}}"
+    }
+  },
+  "53": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt15}}"
+    }
+  },
+  "54": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "50",
+        0
+      ],
+      "string_b": [
+        "51",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "55": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "52",
+        0
+      ],
+      "string_b": [
+        "53",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "56": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "54",
+        0
+      ],
+      "string_b": [
+        "55",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "57": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "Keep the same front view for all four portraits. Expressions from left to right:"
+    }
+  },
+  "58": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "57",
+        0
+      ],
+      "string_b": [
+        "56",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "62": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "{{prompt11}}"
+    }
+  },
+  "63": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "62",
+        0
+      ],
+      "string_b": [
+        "58",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "64": {
+    "class_type": "StringConcatenate",
+    "inputs": {
+      "string_a": [
+        "40",
+        0
+      ],
+      "string_b": [
+        "63",
+        0
+      ],
+      "delimiter": "\n"
+    }
+  },
+  "70": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "1",
+        0
+      ],
+      "vae": [
+        "2",
+        0
+      ],
+      "prompt": [
+        "42",
+        0
+      ],
+      "width": 3072,
+      "height": 1536,
+      "length": 5,
+      "ref_image_size": "max",
+      "ref_images.ref_image_0": [
+        "10",
+        0
+      ],
+      "ref_images.ref_image_1": [
+        "11",
+        0
+      ],
+      "ref_images.ref_image_2": [
+        "12",
+        0
+      ],
+      "ref_images.ref_image_3": [
+        "13",
+        0
+      ],
+      "ref_images.ref_image_4": [
+        "14",
+        0
+      ],
+      "ref_images.ref_image_5": [
+        "15",
+        0
+      ],
+      "ref_images.ref_image_6": [
+        "16",
+        0
+      ],
+      "ref_images.ref_image_7": [
+        "17",
+        0
+      ]
+    }
+  },
+  "71": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "conditioning": [
+        "70",
+        0
+      ]
+    }
+  },
+  "72": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "4",
+        0
+      ],
+      "guider": [
+        "71",
+        0
+      ],
+      "sampler": [
+        "5",
+        0
+      ],
+      "sigmas": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "70",
+        1
+      ]
+    }
+  },
+  "73": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "72",
+        0
+      ],
+      "vae": [
+        "2",
+        0
+      ]
+    }
+  },
+  "74": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "image": [
+        "73",
+        0
+      ],
+      "batch_index": 0,
+      "length": 1
+    }
+  },
+  "75": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "74",
+        0
+      ],
+      "filename_prefix": "{{out1}}"
+    }
+  },
+  "80": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "1",
+        0
+      ],
+      "vae": [
+        "2",
+        0
+      ],
+      "prompt": [
+        "64",
+        0
+      ],
+      "width": 3072,
+      "height": 768,
+      "length": 5,
+      "ref_image_size": "max",
+      "ref_images.ref_image_0": [
+        "10",
+        0
+      ],
+      "ref_images.ref_image_1": [
+        "11",
+        0
+      ],
+      "ref_images.ref_image_2": [
+        "12",
+        0
+      ],
+      "ref_images.ref_image_3": [
+        "13",
+        0
+      ],
+      "ref_images.ref_image_4": [
+        "14",
+        0
+      ],
+      "ref_images.ref_image_5": [
+        "15",
+        0
+      ],
+      "ref_images.ref_image_6": [
+        "16",
+        0
+      ],
+      "ref_images.ref_image_7": [
+        "17",
+        0
+      ],
+      "ref_images.ref_image_8": [
+        "74",
+        0
+      ]
+    }
+  },
+  "81": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "conditioning": [
+        "80",
+        0
+      ]
+    }
+  },
+  "82": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "4",
+        0
+      ],
+      "guider": [
+        "81",
+        0
+      ],
+      "sampler": [
+        "5",
+        0
+      ],
+      "sigmas": [
+        "7",
+        0
+      ],
+      "latent_image": [
+        "80",
+        1
+      ]
+    }
+  },
+  "83": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "82",
+        0
+      ],
+      "vae": [
+        "2",
+        0
+      ]
+    }
+  },
+  "84": {
+    "class_type": "ImageFromBatch",
+    "inputs": {
+      "image": [
+        "83",
+        0
+      ],
+      "batch_index": 0,
+      "length": 1
+    }
+  },
+  "85": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "84",
+        0
+      ],
+      "filename_prefix": "{{out2}}"
+    }
+  },
+  "90": {
+    "class_type": "ImageStitch",
+    "inputs": {
+      "image1": [
+        "74",
+        0
+      ],
+      "image2": [
+        "84",
+        0
+      ],
+      "direction": "down",
+      "match_image_size": true,
+      "spacing_width": 0,
+      "spacing_color": "white"
+    }
+  },
+  "91": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "90",
+        0
+      ],
+      "filename_prefix": "{{out3}}"
+    }
+  },
+  "100": {
+    "class_type": "ImageCropV2",
+    "inputs": {
+      "image": [
+        "74",
+        0
+      ],
+      "crop_region": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 1536
+      }
+    }
+  },
+  "101": {
+    "class_type": "ImageCropV2",
+    "inputs": {
+      "image": [
+        "74",
+        0
+      ],
+      "crop_region": {
+        "x": 768,
+        "y": 0,
+        "width": 768,
+        "height": 1536
+      }
+    }
+  },
+  "102": {
+    "class_type": "ImageCropV2",
+    "inputs": {
+      "image": [
+        "74",
+        0
+      ],
+      "crop_region": {
+        "x": 1536,
+        "y": 0,
+        "width": 768,
+        "height": 1536
+      }
+    }
+  },
+  "103": {
+    "class_type": "ImageCropV2",
+    "inputs": {
+      "image": [
+        "74",
+        0
+      ],
+      "crop_region": {
+        "x": 2304,
+        "y": 0,
+        "width": 768,
+        "height": 1536
+      }
+    }
+  },
+  "104": {
+    "class_type": "ImageCropV2",
+    "inputs": {
+      "image": [
+        "84",
+        0
+      ],
+      "crop_region": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 768
+      }
+    }
+  },
+  "105": {
+    "class_type": "ImageCropV2",
+    "inputs": {
+      "image": [
+        "84",
+        0
+      ],
+      "crop_region": {
+        "x": 768,
+        "y": 0,
+        "width": 768,
+        "height": 768
+      }
+    }
+  },
+  "106": {
+    "class_type": "ImageCropV2",
+    "inputs": {
+      "image": [
+        "84",
+        0
+      ],
+      "crop_region": {
+        "x": 1536,
+        "y": 0,
+        "width": 768,
+        "height": 768
+      }
+    }
+  },
+  "107": {
+    "class_type": "ImageCropV2",
+    "inputs": {
+      "image": [
+        "84",
+        0
+      ],
+      "crop_region": {
+        "x": 2304,
+        "y": 0,
+        "width": 768,
+        "height": 768
+      }
+    }
+  },
+  "110": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "100",
+        0
+      ],
+      "filename_prefix": "{{out4}}"
+    }
+  },
+  "111": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "101",
+        0
+      ],
+      "filename_prefix": "{{out5}}"
+    }
+  },
+  "112": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "102",
+        0
+      ],
+      "filename_prefix": "{{out6}}"
+    }
+  },
+  "113": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "103",
+        0
+      ],
+      "filename_prefix": "{{out7}}"
+    }
+  },
+  "114": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "104",
+        0
+      ],
+      "filename_prefix": "{{out8}}"
+    }
+  },
+  "115": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "105",
+        0
+      ],
+      "filename_prefix": "{{out9}}"
+    }
+  },
+  "116": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "106",
+        0
+      ],
+      "filename_prefix": "{{out10}}"
+    }
+  },
+  "117": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "107",
+        0
+      ],
+      "filename_prefix": "{{out11}}"
+    }
+  }
+}

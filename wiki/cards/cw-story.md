@@ -1,5 +1,7 @@
 # cw-story · H3 长视频 · 五图四提示 Context Windows 分镜
 
+先读 [H3 写作规范](../h3.md)。只有首图可用 `<Picture 1>` 引用，其余四幅走时间轴引导。用 `plan film.json --preview` 看每条提示覆盖的窗口和关键帧。不要把总时长等分成四个提示区间。
+
 五图分四段提示用 cw-story，共用一条提示用 cw-keys。首尾图、单图、纯文字各用 cw-fl、cw-i2v、cw-t2v。时长走 --seconds。
 
 image1–5 顺序对应首帧、三个中间动作和末帧，prompt1–4 为四段连续运动。时长用 draft --seconds。默认 20 秒 1024×576，24 fps。

@@ -1,8 +1,10 @@
 # 组合与执行
 
+多个独立视频步骤拼接时请指定 --sequence。总时长、剪辑区间、修订缓存、用户反馈及后期文件验收见[制作与交付](production.md)。
+
 [drama](drama.md) 自动连接 pose-map 与 cw-drama。已有骨架只做 cw-drama。guides 的 image 和首图一样可引用较早步骤的图片，例如 `@still.out1`。
 
-下列命令均接在 本技能的 `comfy.cmd` 后。计划可直接写 JSON，或先用 draft 生成。文件名用新名称。命令不会覆盖已有草稿或导出文件。
+下列命令均接在本技能的 `comfy.cmd` 后。多份外部素材先做[清单和候选比较](planning.md)，示例中的 draft 命令相应加 `--inventory 素材.json`。步骤之间的引用不计为外部素材。文件名用新名称。命令不会覆盖已有草稿或导出文件。
 
 连续长镜头先看 [Context Windows 制作步骤](20s.md)。从头创作五图四动作使用 `draft film.json 20s`，脚本自动连接 keys5 和 cw-story。
 
@@ -24,7 +26,8 @@
   "seed": 812301,
   "steps": [
     {"id":"still","use":"image","in":{"prompt1":"A red paper boat on a quiet lake at sunrise, clean ink lines, addmicrodetails"},"set":{"5.width":1408,"5.height":832}},
-    {"id":"motion","use":"i2v","in":{"image1":"@still.out1","prompt1":"The paper boat drifts forward, soft ripples move outward. Locked camera."}}
+    {"id":"motion","use":"i2v","in":{"image1":"@still.out1","prompt1":"A static wide shot frames the red paper boat from <Picture 1>. The boat drifts forward and sends soft ripples outward."},
+     "h3":{"overall_soundscape":"Water laps quietly at the shore.","non_diegetic_music":"N/A","cues":[],"checks":["纸船始终为一只"],"review":"sample"}}
   ]
 }
 ```
@@ -35,6 +38,8 @@
 - `plan shot.json` 离线检查媒体、连线、参数和阶段引用。`plan shot.json --live` 对已启动实例预检节点、模型选项和必填字段。两者均不入队。`--submit` 自带在线检查，无需重复调用。运行时会再次检查前序输出和实际路径。
 - `plan shot.json --submit` 每步最多等待 5400 秒。可加 `--wait 600` 缩短单次等待。状态和每一步 API 图保存在相邻的 shot.json.dsh 目录。历史结果用 prompt_id 定位，媒体交接使用实际输出清单。
 - `plan shot.json --resume` 只接续原计划。成功步骤不重做，已有 ID 只查询。unknown 表示服务丢失记录或提交不明，先确认原输出和队列，不能盲目重发。若确实失败，用新文件只重建失败和后续步骤，已成功文件经 stage 接入。主动要求新版本时另建计划。
+
+视频生成成功后按[验收与修订](review.md)核对实际画面、声音和转场。已生成的成片发现缺陷时使用 revise，保留原验收范围。仅技术执行失败、没有成片可验收时，按上面的续跑说明处理。
 
 ## 需要改变节点或接线
 

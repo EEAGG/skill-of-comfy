@@ -36,8 +36,9 @@ def metadata(path,mtime,size,kind):
     if kind=='image':
         from PIL import Image
         with Image.open(path) as img:
+            size=img.size
             img.verify()
-        return {}
+        return dict(size=size)
     import av
     with av.open(str(path)) as m:
         aud=m.streams.audio[0] if m.streams.audio else None
@@ -124,6 +125,14 @@ def check(name,g,future=(),expected=None):
             media[k]=metadata(p,st.st_mtime_ns,st.st_size,cls[4:].lower())
         except Exception as e:
             raise ValueError(f"{name} {k} expected {cls[4:]} for {rel}: {str(e)[:135]}") from None
+    if name=="patch":
+        canvas=(x(3)["width"],x(3)["height"])
+        require(all(m["size"]==canvas for m in media.values()),"patch needs two aligned images matching mask canvas 3")
+        for axis,dim,a,b in (("x","width","left","right"),("y","height","top","bottom")):
+            start,lo,hi=x(6)[axis],x(5)[a],x(5)[b]
+            require(all(type(v)==int and v>=0 for v in (start,lo,hi)), "patch offsets and feather must be nonnegative integers")
+            require(start+x(4)[dim]<=x(3)[dim],"patch rectangle outside canvas")
+            require(lo+hi<x(4)[dim],"patch needs an unfeathered center")
     for k,n in g.items():
         cls=n["class_type"]
         v=n['inputs']
