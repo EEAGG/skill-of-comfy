@@ -1,0 +1,81 @@
+{
+  "fps": 24,
+  "target_frames": 240,
+  "clips": [
+    {
+      "file": "A1.mp4",
+      "frames": 124,
+      "keep": [
+        0,
+        114
+      ],
+      "sha256": "70b1741e0c938b6d32e4f0bf21d5c0cf571534e2ef36536f593513a6e583e403",
+      "events": [
+        {
+          "name": "答字收口",
+          "frame": 64,
+          "pre": 5,
+          "post": 5
+        },
+        {
+          "name": "低头",
+          "frame": 103,
+          "pre": 4,
+          "post": 6
+        }
+      ]
+    },
+    {
+      "file": "A2g.mp4",
+      "frames": 124,
+      "keep": [
+        8,
+        64
+      ],
+      "sha256": "9c7785d69de9b6c13f68fe2294d9f098efea8b3bf254df8eda65b0be55420c9b",
+      "events": [
+        {
+          "name": "抬手准备",
+          "frame": 13,
+          "pre": 4,
+          "post": 3
+        },
+        {
+          "name": "指尖接触附近",
+          "frame": 36,
+          "pre": 8,
+          "post": 4
+        },
+        {
+          "name": "红光明显",
+          "frame": 47,
+          "pre": 4,
+          "post": 8
+        }
+      ]
+    },
+    {
+      "file": "A3.mp4",
+      "frames": 124,
+      "keep": [
+        38,
+        108
+      ],
+      "sha256": "6a5104e145c3f19b64ec5ae4ef12a4c7657e66c7c3f7bb307c1d5405dd20ac4f",
+      "events": [
+        {
+          "name": "暗塔",
+          "frame": 46,
+          "pre": 4,
+          "post": 2
+        },
+        {
+          "name": "光束明显",
+          "frame": 62,
+          "pre": 4,
+          "post": 10
+        }
+      ]
+    }
+  ]
+}

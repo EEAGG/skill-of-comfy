@@ -30,7 +30,9 @@ duo 用 H3 Image AWQ 合成双图。dialogue 用 FL2VA 加 8 步 Turbo，原始�
 
 ## 历史路线的适用边界
 
-本轮目录与节点核对时，历史 MiniMax_H3_FL2VA_pruned_nvfp4.safetensors、MiniMax_H3_Ref2VA_pruned_nvfp4.safetensors 及 qwen3vl_32b_minimax_h3_abliterated_nvfp4_awq_comfy.safetensors 均不在对应加载器可用清单。Sakura 的 Q4_K_M GGUF 文件在磁盘，当前实例无 CLIPLoaderGGUF。qwen3.5_9b_w4a8_gptq.safetensors 可见，但此次项目集未找到可信配套成片。只作历史线索，常规任务不查找、不安装、不拼接这些分支。用户点名时先说明具体差异。
+《雾灯》复核时 H3-Dual 的 UNETLoader 可见 MiniMax_H3_FL2VA_pruned_nvfp4.safetensors 和 MiniMax_H3_Ref2VA_pruned_nvfp4.safetensors。两者在原实验分别用于单镜和三镜。技能的 guide、guide2 默认采用 FL2VA INT8 ConvRot，已用相同资产另做四组配对。两轮文本和封装配置有差异，不宜据此比较量化优劣。
+
+另一次使用 Tela 目录的 minimax-h3-image-nvfp4.safetensors 配 AWQ 时，原生 KSampler 报矩阵维度不匹配。同机 INT8 图像组合成功。此记录只适用于该组合。模型文件可见仅说明可选，节点来源、权重可加载性与生成质量需分别核对。按 `show 模板名` 和本机实时预检确认，不自动切换到历史权重或扩展加载器。
 
 ## Krea2
 

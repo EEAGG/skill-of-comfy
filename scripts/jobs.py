@@ -10,7 +10,7 @@ from library import LOOKS
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/"assets"
-WIKI=ROOT/"wiki"
+WIKI=ROOT/"references"
 CAT=json.loads(load(WIKI/"catalog.json"))
 
 def dump(path, obj, exclusive=False):
@@ -35,7 +35,8 @@ def item(name):
 def draft(names, seconds=None, size=None, preset=None, look=None, source=None, guides=None, sound=None):
     chain=names[0] if len(names)==1 else None
     names={"drama":["pose-map","cw-drama"],"motion-long":["pose-map","cw-pose"],"motion-reuse":["pose-map","pose-replay"],"cast-talk":["duo","dialogue"],
-           "style-motion":["krea-pair","pose"],"asset-action":["duo","edit-awq","guide"]}.get(chain,names)
+           "style-motion":["krea-pair","pose"],"asset-action":["duo","edit-awq","guide"],
+           "asset-action-late":["duo","edit-awq","guide2"]}.get(chain,names)
     if names==["20s"]:
         require(seconds is None or windows.frame_count(seconds)==480,"For custom durations use keys5 cw-story --seconds N")
         names=["keys5","cw-story"]
@@ -76,7 +77,7 @@ def draft(names, seconds=None, size=None, preset=None, look=None, source=None, g
         for field in item(names[0])["params"]:
             if field.endswith(".width"):steps[0]["set"][field]=w
             if field.endswith(".height"):steps[0]["set"][field]=h
-    if chain=="asset-action":
+    if chain in ("asset-action","asset-action-late"):
         # Prepare a two-reference staging image, then edit a held state.
         # Use the same target at the action cue and the end only when it should persist.
         for s in steps[:2]:
@@ -84,6 +85,9 @@ def draft(names, seconds=None, size=None, preset=None, look=None, source=None, g
         steps[1]["in"]["image1"]="@p1.out1"
         steps[2]["in"].update(image1="@p1.out1",image2="@p2.out1",image3="@p2.out1")
         steps[2]["set"].update({"7.width":576,"7.height":320,"7.length":124,"19.frame_idx":56})
+        if chain=="asset-action-late":
+            steps[2]["in"].update(image3="@p1.out1",image4="@p2.out1")
+            steps[2]["set"].update({"19.frame_idx":32,"21.frame_idx":56})
     if preset:
         targets=[s for s in steps if preset in contracts.PRESETS and s["use"] in contracts.PRESETS[preset][0]]
         require(len(targets)==1,"Preset needs one matching step. Use params NAME or put preset on a specific step")
@@ -294,6 +298,14 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
                 if not raw:
                     from review import targets
                     h3.sources(reports[step],job["use"],item(job["use"])["inputs"])
+                    # Inspect out1 only. Pose workflows also export a silent skeleton.
+                    sink=job["graph"][job["outputs"]["out1"][0]]
+                    video=sink["inputs"].get("video")
+                    if isinstance(video,list):
+                        writer=job["graph"][video[0]]
+                        if writer["class_type"]=="CreateVideo" and "audio" not in writer["inputs"]:
+                            reports[step]["audio_required"]=False
+                            reports[step]["warnings"].append("Silent video output. Verify silence is intended or plan a separate soundtrack.")
                     reports[step]["review_targets"]=len(targets(reports[step], forms[step] or {}))
         material_report=sequence=None
         if not raw and mode!="resume":
@@ -319,7 +331,8 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
         modules=None
         if online:
             instance=ensure(mode=="submit")
-            require(instance["ready"],"Offline. Use ensure; do not re-submit pending jobs")
+            require(instance["ready"],"Offline. Live node origins unavailable. Use --preview alone for offline planning."
+                    if mode=="check" else "Offline. Check status and previous IDs before resuming.")
             native_only=native_only or bool(instance.get("custom_whitelist"))
             if native_only:
                 modules=native_modules(job["graph"] for job in jobs.values())

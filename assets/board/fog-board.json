@@ -1,0 +1,317 @@
+{
+  "title": "雾灯",
+  "note": "一段三镜的拍摄意图。坐标为推定，派生关系用于本例的复核，不证明历史生成链。",
+  "objects": [
+    {
+      "id": "P01",
+      "name": "守灯人",
+      "kind": "actor",
+      "anchor": "黑短发、银星发卡、红围巾、黄雨衣"
+    },
+    {
+      "id": "O01",
+      "name": "信号器",
+      "kind": "prop",
+      "anchor": "白色狼首与黄铜花钮，按钮可由暗变红"
+    },
+    {
+      "id": "L01",
+      "name": "舷窗",
+      "kind": "set",
+      "anchor": "窗框在角色身后，窗外见海"
+    },
+    {
+      "id": "D01",
+      "name": "桌面",
+      "kind": "set",
+      "anchor": "信号器与右手共享支撑面"
+    },
+    {
+      "id": "CAM",
+      "name": "摄影机",
+      "kind": "camera",
+      "anchor": "每个场面的观测点，可换机位"
+    },
+    {
+      "id": "L02",
+      "name": "灯塔",
+      "kind": "set",
+      "anchor": "白塔红带，光束向画右"
+    },
+    {
+      "id": "SEA",
+      "name": "海面",
+      "kind": "set",
+      "anchor": "笛声传来处可在画外"
+    }
+  ],
+  "files": [
+    {
+      "id": "portrait",
+      "file": "Lin-C1.png",
+      "role": "身份与呼叫近景",
+      "objects": [
+        "P01",
+        "L01"
+      ],
+      "parents": [],
+      "rev": "1",
+      "state": "等待",
+      "sha256": "3b6e42fb87b8a09e89e7480ef51228b8aba69403e177f553ca05e3ee6739442a"
+    },
+    {
+      "id": "pair",
+      "file": "Pair-1.png",
+      "role": "室内构图和手的起点",
+      "objects": [
+        "P01",
+        "O01",
+        "L01",
+        "D01"
+      ],
+      "parents": [
+        "portrait"
+      ],
+      "rev": "1",
+      "state": "未按",
+      "sha256": "1fab59ef5ef45e566ce5c304b40107324240fb8b4fbde89d747b882c424cefb6"
+    },
+    {
+      "id": "pressed",
+      "file": "Touch-2.png",
+      "role": "分镜方案可用的结果图，本段未挂",
+      "objects": [
+        "O01",
+        "P01",
+        "D01",
+        "L01"
+      ],
+      "parents": [
+        "pair"
+      ],
+      "rev": "1",
+      "state": "按住、红亮",
+      "sha256": "577cf7ae38f40e1868fea1ceba7757bd0e849022ed510675d323a4f81d4fd12d"
+    },
+    {
+      "id": "beam",
+      "file": "Light-T1.png",
+      "role": "塔身、海岸和光束方向",
+      "objects": [
+        "L02",
+        "SEA"
+      ],
+      "parents": [],
+      "rev": "1",
+      "state": "亮灯",
+      "sha256": "24463737f590e386641df6240f5bc2aa8e05a5137957a4381ce4a23ef6a0e020"
+    }
+  ],
+  "stages": [
+    {
+      "id": "desk",
+      "name": "值班室",
+      "note": "按 Pair-1 推定的平面。窗在人物后方，桌上左为信号器。摄影机位置与距离为草案。",
+      "nodes": [
+        {
+          "id": "L01",
+          "x": 70,
+          "y": 16,
+          "angle": 90
+        },
+        {
+          "id": "D01",
+          "x": 50,
+          "y": 49,
+          "angle": 0
+        },
+        {
+          "id": "O01",
+          "x": 30,
+          "y": 49,
+          "angle": 0
+        },
+        {
+          "id": "P01",
+          "x": 68,
+          "y": 44,
+          "angle": 172,
+          "pose": "坐",
+          "look": "O01"
+        },
+        {
+          "id": "CAM",
+          "x": 51,
+          "y": 85,
+          "angle": 270
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "name": "外海",
+      "note": "按亮塔参考图示意。塔在左，海面与画外声源延伸到右侧。",
+      "nodes": [
+        {
+          "id": "L02",
+          "x": 27,
+          "y": 33,
+          "angle": 0
+        },
+        {
+          "id": "SEA",
+          "x": 73,
+          "y": 43,
+          "angle": 0
+        },
+        {
+          "id": "CAM",
+          "x": 49,
+          "y": 84,
+          "angle": 270
+        }
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "call",
+      "name": "呼叫",
+      "count": 1
+    },
+    {
+      "id": "look",
+      "name": "低头",
+      "count": 1
+    },
+    {
+      "id": "reach",
+      "name": "抬手",
+      "count": 1
+    },
+    {
+      "id": "press",
+      "name": "触钮",
+      "count": 1
+    },
+    {
+      "id": "red",
+      "name": "红亮",
+      "count": 1
+    },
+    {
+      "id": "beam",
+      "name": "亮塔",
+      "count": 1
+    },
+    {
+      "id": "reply",
+      "name": "两声短笛",
+      "count": 1
+    }
+  ],
+  "takes": [
+    {
+      "id": "B",
+      "mode": "Ref2VA",
+      "frames": 243,
+      "keep": [
+        0,
+        240
+      ],
+      "assets": {
+        "Picture": [
+          "Lin-C1.png",
+          "Pair-1.png",
+          "Light-T1.png"
+        ]
+      },
+      "shots": [
+        {
+          "ms": 0,
+          "body": "A still close-up holds <Subject 1> just left of the round porthole. A strip of pale sea moves in the glass behind her right shoulder. A silver star sits against the straight dark hair above her temple. Her chin tilts slightly toward an unseen radio below the frame. The keeper (S1), a young woman with a clear middle-register voice, calls in measured Mandarin, <d>[Chinese] 这里是灯塔，请回答。</d> Her lips close on the final syllable. A little dry static rises from below the frame and breaks off. She waits for a beat, then drops her gaze toward the lower left. The camera holds still so the movement of her eyes is easy to read.",
+          "stage": "desk",
+          "visible": [
+            "P01"
+          ],
+          "beats": [
+            "call",
+            "look"
+          ],
+          "intent": "呼叫收口后，目光落向左下方。留住作决定的瞬间。",
+          "lines": [
+            {
+              "speaker": "S1",
+              "text": "这里是灯塔，请回答。"
+            }
+          ],
+          "out": {
+            "O01": "未亮"
+          },
+          "check": "尾字是否完整？低头发生在裁切前吗？"
+        },
+        {
+          "ms": 3500,
+          "body": "the camera cuts to a medium view along the same line of sight. <Subject 1> occupies the right half of the frame with her brown glove resting on the desk. <Subject 2> sits on the left, its black base flat against the wood. The brass flower is still dark. A pale rim of window light picks out the white tips of the carved ears. Keeping her eyes on the button, the keeper lifts her right hand from the table, extends her index finger and reaches across the gap. Her fingertip pushes the flower inward. A hard click sounds at contact. Red light fills the petals around the edge of her glove. The base stays planted and she holds the button down as an electrical hum begins.",
+          "stage": "desk",
+          "visible": [
+            "P01",
+            "O01"
+          ],
+          "beats": [
+            "reach",
+            "press",
+            "red"
+          ],
+          "intent": "手从桌面出发，接触花钮后才见红光。",
+          "lines": [],
+          "in": {
+            "O01": "未亮"
+          },
+          "out": {
+            "O01": "按住，红亮"
+          },
+          "check": "手从桌面抬起了吗？第一帧红光在接触前还是后？"
+        },
+        {
+          "ms": 6500,
+          "body": "the shot cuts to a static wide view of <Subject 3> on its rocky point at dusk. The tall white tower rises on the left third of the image. A dark red stripe wraps around the wall just below the railing. The hum gives way to wind and surf. Amber light blooms inside the lantern room and a narrow shaft of gold sweeps outward to the right, reaching the far edge of the frame beneath a shelf of blue clouds. Two short, low horn notes answer from somewhere beyond the right edge. The beam holds steady while the nearest wave folds over the rocks and recedes.",
+          "stage": "shore",
+          "visible": [
+            "L02"
+          ],
+          "beats": [
+            "beam",
+            "reply"
+          ],
+          "intent": "先见暗塔再亮，听到两声分开的短笛。",
+          "lines": [],
+          "transition": "从室内切到外景，以开关与灯光接因果。",
+          "check": "是先暗后亮，还是一切入就已亮？亮后能否听清两声独立的短笛？"
+        }
+      ],
+      "sound": "Soft surf runs beneath a thread of dry radio hiss. Leather brushes the table and a close mechanical click punctuates a low hum. Wind and breaking waves open up outside, followed by two distant horn notes.",
+      "music": "N/A",
+      "subject_definitions": "<Subject 1> is the young keeper from <Picture 1> and <Picture 2>, with a black bob, silver star hair clip, red scarf and ochre raincoat.\n<Subject 2> is the signal switch from <Picture 2>, a white wolf bust on a black base with a single brass flower button on its chest.\n<Subject 3> is the coastal lighthouse from <Picture 3>, with a red stripe, an amber lantern and a narrow beam pointing right.",
+      "summary": "[reference generation] <Subject 1> gets static in answer to her call, presses <Subject 2> and lights <Subject 3>. A distant boat answers.",
+      "retention_analysis": "<Subject 1> (appears in [Shot 1], [Shot 2]): fully_preserved - hair, clip, scarf, coat and facial proportions.\n<Subject 2> (appears in [Shot 2]): fully_preserved - carved muzzle, black circular base and brass flower outline.\n<Subject 3> (appears in [Shot 3]): fully_preserved - tower silhouette, red stripe, amber glass and direction of the beam.",
+      "style": "The target video uses hand-drawn 2D cel animation with fine ink contours and softly painted backgrounds. Cool blue-green shadows inside the signal room set off the warm yellow coat and the last sunlight outside.",
+      "locked_ms": [
+        0,
+        3500,
+        6500
+      ],
+      "bindings": {
+        "<Picture 1>": "portrait",
+        "<Picture 2>": "pair",
+        "<Picture 3>": "beam"
+      },
+      "subjects": {
+        "<Subject 1>": "P01",
+        "<Subject 2>": "O01",
+        "<Subject 3>": "L02"
+      }
+    }
+  ],
+  "target_frames": 240
+}

@@ -1,0 +1,199 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H3 分镜工作台</title>
+<style>
+:root{--ink:#132e35;--paper:#f4f5ef;--line:#d4ddd7;--green:#006b5e;--dim:#536967;--gold:#ffc16d}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Microsoft YaHei UI",system-ui,sans-serif}
+main,header>div{width:min(1320px,94%);margin:auto}header{background:#102f35;color:white;padding:21px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,35px);font-weight:650}h2{font-size:20px}h3{font-size:17px}b,output{font-variant-numeric:tabular-nums}
+small,.dim{color:var(--dim);font-size:14px}header small{font:600 13px monospace;letter-spacing:2px;color:var(--gold)}header p{font-size:14px;color:#c3dad6}
+button,select,input,textarea{font:inherit;color:inherit;max-width:100%;border:1px solid #b9ccc4;border-radius:7px;padding:6px 11px;background:white}input[type=range]{padding:0;accent-color:var(--green);width:100%}button,select,summary{cursor:pointer}button:hover{border-color:#00917d}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible,svg g:focus-visible{outline:3px solid #ea9740}button.active,.go{background:var(--green);color:white;border-color:var(--green)}#export{background:var(--gold);border:0;color:#142e34;font-weight:650;padding:9px 17px}
+.row,.spread,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}.tabs{padding:16px 0}.tabs button{border:none;font-weight:600}section{margin-bottom:30px}
+.work{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(285px,1fr);gap:16px}.panel,article{min-width:0;background:white;border:1px solid var(--line);border-radius:13px;padding:18px}
+#field{display:block;background:#11373c;border-radius:9px;margin:14px 0 10px;touch-action:none;user-select:none;width:100%}svg g[data-id]{cursor:grab}svg text{font:600 16px "Microsoft YaHei UI",sans-serif;pointer-events:none}
+.bar{padding:10px 14px;border-radius:8px;margin:10px 0;background:#e8f4ee;color:#135f52}#info{margin:0 0 12px}#info:empty{display:none}
+fieldset{min-width:0;border:0;padding:0;margin:12px 0}label{display:grid;gap:4px;color:#405857}label>*{color:var(--ink)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#panel {display:grid;gap:12px;align-content:start}#sceneNote{min-height:66px;width:100%;resize:vertical}
+#legend{font-size:13px;color:var(--dim);margin-top:10px}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:14px 0}article{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}article img{width:100%;border-radius:7px}
+summary{color:var(--green);font-weight:600}details>p,pre{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 system-ui,sans-serif}article.active{box-shadow:inset 0 3px var(--green)}.line{padding:11px 0;border-bottom:1px solid var(--line)}.err{color:#a33725;background:#ffede7}.warn{background:#fff1d9;color:#774409}.pill{background:#e3f1eb;color:#075d51;font-size:13px;padding:3px 9px;border-radius:6px}
+#timeline{margin-top:15px}#timeline button{text-align:left;flex:1;min-width:145px}#timeline small{color:inherit}.matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}footer{margin:18px 0 40px;font-size:14px;color:var(--dim)}#readout{overflow-wrap:anywhere}
+@media(max-width:820px){.work{grid-template-columns:1fr}.panel,article{padding:12px}main,header>div{width:94%}.tabs{gap:5px}.tabs button{padding:6px 8px}svg text{font-size:20px}.spread{gap:7px}}
+</style></head>
+<body><header><div class="spread"><div><small>H3　/　导演工作台</small><h1 id="title"></h1><p id="caption"></p></div><button id="export">导出项目 JSON ↓</button></div></header>
+<main><div class="spread"><nav class="tabs"><button>场面调度</button><button>数字资产</button><button>分镜与校验</button></nav><div id="summary"></div></div><div id="info" class="bar warn" role="status"></div>
+<section><div class="work"><div class="panel"><div class="spread"><div class="row"><h2>俯视站位</h2><select aria-label="场面" id="scene"></select></div><div class="row"><button id="undo">撤销</button><button id="reset">重置本场</button></div></div>
+<svg id="field" viewBox="0 0 760 440" aria-label="拖动场面中的对象或用右侧坐标调整"></svg>
+<div id="legend">实线箭头表示朝向，虚线连接视线目标，金色扇区表示机位朝向。示意图不按实际尺度绘制。</div>
+<p class="bar" id="readout"></p>
+<div class="spread"><small>位置为相对坐标，按画面核准左右。选择下方镜头可切换场面。</small><button id="copy">复制站位说明</button></div>
+</div>
+<aside class="panel" id="panel"><h2>调整位置</h2>
+<label>选择对象<select id="selected"></select></label>
+<div class="duo"><label>横向 X<input id="x" type="number" min="0" max="100" step="0.1"></label><label>纵向 Y<input id="y" type="number" min="0" max="100" step="0.1"></label></div>
+<label><div class="spread">朝向 <output id="degrees"></output></div><input id="ang" type="range" min="0" max="359"></label>
+<div class="duo"><label>姿态或状态<input id="pose" placeholder="自由填写"></label><label>视线目标<select id="look"></select></label></div>
+<div class="row"><select aria-label="未入场对象" id="others"></select><button id="add">加入</button><button id="drop">移出</button></div>
+<label>场面说明<textarea id="sceneNote"></textarea></label><small>拖动对象或编辑数值。调整后导出项目，由导演复核镜头文字与素材。页面不会改写原稿。</small></aside></div>
+<div id="timeline" class="row"></div></section>
+<section hidden><div class="panel"><div class="spread"><h2>对象与连续性</h2><small>对象编号跨镜复用，文件可同时服务多个对象</small></div><div id="objects" class="matrix"></div></div>
+<div class="spread" style="margin-top:17px"><h2>文件与版本</h2><input type="search" id="filter" aria-label="筛选资产" placeholder="搜索对象、文件、用途"></div><div id="files" class="tiles"></div><div class="panel"><h2>计划挂载顺序</h2><div id="slots"></div></div></section>
+<section hidden><div class="panel"><div class="spread"><h2>校验快照</h2><button id="audit">下载检查结果</button></div><div id="issues"></div><div id="coverage" class="row"></div></div><div id="shots" class="tiles"></div></section>
+<footer>本地文件 · 查看与编辑不联网。素材状态、节拍覆盖与台词校验依据生成页面时的数据。导出改稿后请用 comfy.cmd board 复查。画面、动作和声音仍需看样片。</footer></main>
+<script type="application/json" id="data">__BOARD_DATA__</script>
+<script>
+"use strict";
+const [doc,report,images]=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],obj=new Map((doc.objects||[]).map(o=>[o.id,o])),names=id=>obj.get(id)?.name||id;
+const stages=doc.stages||[],init=structuredClone(stages),tabs=all('.tabs button'),sections=all('section');
+function el(tag,parent,text,cls){const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;if(parent)parent.append(a);return a}
+function fill(id,list,choice){const a=$(id);a.replaceChildren();for(const [v,t] of list)a.add(new Option(t,v));if(choice!==undefined)a.value=choice}
+function save(file,value){const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+$('export').onclick=()=>save("h3-project.json",doc);$('audit').onclick=()=>save('h3-audit.json',report);
+function tab(i){sections.forEach((s,j)=>s.hidden=i!==j);tabs.forEach((b,j)=>b.classList.toggle('active',i===j))}
+tabs.forEach((b,i)=>b.onclick=()=>tab(i));$('title').textContent=doc.title||'分镜计划';$('caption').textContent=doc.note||'从场面、素材或分镜中选择一个需要解决的问题。';
+document.title=$('title').textContent+' · H3 导演工作台';
+let errors=report.issues.filter(i=>i.level==='error').length;
+$('summary').textContent=stages.length+' 个场面　'+report.shots.length+' 镜　'+errors+' 个错误　'+(report.issues.length-errors)+' 项复核';
+function notifyEdits(){
+ const updated=(doc.files||[]).filter(v=>v.changed);
+ const changed=stages.some(s=>s.changed);
+ $('info').textContent=changed||updated.length?[(changed?'站位已修改。':''),(updated.length?'资产记录已修改 '+updated.map(v=>v.id).join('、')+'。':''),'请导出项目并重新校验。原图、摘要和正文保持不变。'].join(''):''
+}
+notifyEdits();
+let i=0,id='',history=[],drag=null,stage=()=>stages[i],node=()=>stage()?.nodes.find(n=>n.id===id);
+const svg=$('field'),sx=x=>54+x*6.52,sy=y=>40+y*3.42,rad=a=>a*Math.PI/180;
+const ns='http://www.w3.org/2000/svg';
+function shape(parent,t,attrs,txt){const e=document.createElementNS(ns,t);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!==undefined)e.textContent=txt;parent.append(e);return e}
+function draw(){
+ const scene=stage();if(!scene)return;svg.replaceChildren();
+ for(let j=0;j<800;j+=38)shape(svg,'path',{d:'M'+j+' 0v440 M0 '+j+'h760',stroke:'#23474b','stroke-width':1});
+ shape(svg,'rect',{x:28,y:20,width:704,height:398,rx:11,fill:'none',stroke:'#6a8c89','stroke-dasharray':'7 5'});
+ const nodes=scene.nodes,cam=nodes.find(n=>obj.get(n.id)?.kind==='camera');
+ for(const n of nodes){
+  const a=rad(n.angle||0),x=sx(n.x),y=sy(n.y),g=nodes.find(p=>p.id===n.look);
+  if(obj.get(n.id)?.kind==='camera'){
+   const point=z=>(x+310*Math.cos(z))+','+(y+310*Math.sin(z));
+   shape(svg,'polygon',{points:x+','+y+' '+point(a-.65)+' '+point(a+.65),fill:'#ffc16d','fill-opacity':.1,stroke:'#edb35d','stroke-opacity':.6});
+  }
+  if(g)shape(svg,'line',{x1:x,y1:y,x2:sx(g.x),y2:sy(g.y),stroke:'#a8e9d7','stroke-width':2,'stroke-dasharray':'6 5'})
+ }
+ for(const n of nodes){
+  const kind=obj.get(n.id)?.kind,x=sx(n.x),y=sy(n.y),a=n.angle||0,c=kind==='camera'?'#ffc16d':kind==='actor'?'#6fe0c4':kind==='set'?'#a2bdc4':'#f8eacf';
+  const g=shape(svg,'g',{'data-id':n.id,transform:'translate('+x+' '+y+')'});
+  if(n.id===id)shape(g,'circle',{r:30,fill:'none',stroke:'#fff','stroke-width':2,'stroke-dasharray':'4 3'});
+  if(kind==='actor')shape(g,'circle',{r:20,fill:c});else shape(g,'rect',{x:-19,y:-16,width:38,height:32,rx:6,fill:c});
+  shape(g,'path',{d:'M-8 0H10M4 -6L10 0L4 6',stroke:'#132e35','stroke-width':3,fill:'none',transform:'rotate('+a+')'});
+  shape(g,'text',{y:46,fill:'#fff','text-anchor':'middle',stroke:'#11373c','stroke-width':4,'paint-order':'stroke'},names(n.id)+(n.pose?' · '+n.pose:''));
+ }
+ let note=nodes.map(n=>names(n.id)+'（'+n.x+'，'+n.y+'）朝 '+(n.angle||0)+'°'+(n.pose?'，'+n.pose:'')+(n.look?'，望向'+names(n.look):'')).join('。');
+ if(cam){const a=rad(cam.angle||0),project=n=>-(sx(n.x)-sx(cam.x))*Math.sin(a)+(sy(n.y)-sy(cam.y))*Math.cos(a);
+ const front=nodes.filter(n=>n!==cam&&(sx(n.x)-sx(cam.x))*Math.cos(a)+(sy(n.y)-sy(cam.y))*Math.sin(a)>0);
+ note='沿机位横轴从左到右约为 '+(front.sort((l,r)=>project(l)-project(r)).map(n=>names(n.id)).join('、')||'暂无前方对象')+'。'+note}
+ $('readout').textContent=note||'从右侧加入已登记对象。';$('undo').disabled=!history.length;
+}
+function refresh(){
+ if(!stage())return;
+ let n=node()||stage().nodes[0];id=n?.id||'';
+ $('scene').value=stage().id;
+ fill('selected',stage().nodes.map(t=>[t.id,names(t.id)]),id);
+ fill('look',[['','未指定'],...stage().nodes.filter(t=>t!==n).map(t=>[t.id,names(t.id)])],n?.look||'');
+ fill('others',[...obj].filter(([k])=>!stage().nodes.some(t=>t.id===k)).map(([k])=>[k,names(k)]));
+ $('add').disabled=!$('others').value;
+ for(const k of ['drop','pose','ang','look','x','y'])$(k).disabled=!n;
+ $('sceneNote').value=stage().note||'';$('pose').value=n?.pose||'';$('ang').value=((n?.angle||0)%360+360)%360;
+ $('degrees').textContent=$('ang').value+'°';$('x').value=n?.x??'';$('y').value=n?.y??'';
+ notifyEdits();
+ all('#timeline button').forEach(b=>b.classList.toggle('active',b.dataset.scene===stage().id));draw()
+}
+function remember(){history.push([i,id,structuredClone(stage())]);if(history.length>80)history.shift()}
+function change(fn){remember();fn();stage().changed=true;refresh()}
+function go(scene){let k=stages.findIndex(s=>s.id===scene);if(k>=0){i=k;id=stage().nodes.find(n=>obj.get(n.id)?.kind==='actor')?.id||'';refresh();tab(0)}}
+fill('scene',stages.map(s=>[s.id,s.name||s.id]));$('scene').onchange=e=>go(e.target.value);$('selected').onchange=e=>{id=e.target.value;refresh()};
+$('undo').onclick=()=>{if(history.length){let old=history.pop();i=old[0];id=old[1];stages[i]=old[2];refresh()}};
+$('reset').onclick=()=>{remember();stages[i]=structuredClone(init[i]);refresh()};
+$('add').onclick=()=>change(()=>{id=$('others').value;stage().nodes.push({id,x:50,y:60,angle:270})});
+$('drop').onclick=()=>change(()=>{stage().nodes=stage().nodes.filter(n=>n.id!==id);for(const n of stage().nodes)if(n.look===id)delete n.look});
+for(const k of ['x','y','pose','look','ang','sceneNote']){
+ $(k).onchange=()=>change(()=>{
+  let v=$(k).value;
+  if(k==='sceneNote')stage().note=v;
+  else if(k==='x'||k==='y')node()[k]=Math.max(0,Math.min(100,Number(v)));
+  else if(k==='ang')node().angle=Number(v);
+  else node()[k]=v
+ })
+}
+$('ang').oninput=e=>$('degrees').textContent=e.target.value+'°';
+svg.onpointerdown=e=>{
+ const a=e.target.closest('g[data-id]');if(!a)return;
+ id=a.dataset.id;refresh();drag={pid:e.pointerId,x:e.clientX,y:e.clientY,ox:node().x,oy:node().y,moved:false};
+ svg.setPointerCapture(e.pointerId)
+};
+svg.onpointermove=e=>{
+ if(!drag||drag.pid!==e.pointerId)return;
+ if(!drag.moved){if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<2)return;remember();drag.moved=true}
+ const d=svg.getScreenCTM().inverse(),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(d),p0=new DOMPoint(drag.x,drag.y).matrixTransform(d);
+ const clip=x=>Math.max(0,Math.min(100,Math.round(x*10)/10));
+ node().x=clip(drag.ox+(pt.x-p0.x)/6.52);node().y=clip(drag.oy+(pt.y-p0.y)/3.42);
+ stage().changed=true;$('x').value=node().x;$('y').value=node().y;draw()
+};
+svg.onlostpointercapture=svg.onpointercancel=svg.onpointerup=()=>{drag=null;refresh()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText((stage().name||stage().id)+'。'+$('readout').textContent+'。'+$('sceneNote').value);$('copy').textContent='已复制'}catch{const r=document.createRange();r.selectNodeContents($('readout'));window.getSelection().removeAllRanges();window.getSelection().addRange(r);$('copy').textContent='已选中，请按 Ctrl+C'}setTimeout(()=>$('copy').textContent='复制站位说明',2000)};
+for(const [key,v] of obj){const a=el('div',$('objects'),undefined,'line');el('b',a,key+'　'+names(key));el('p',a,v.anchor||'','dim')}
+for(const v of doc.files||[]){
+ const a=el('article',$('files')),r=report.assets[v.id];
+ if(Object.hasOwn(images,v.id)){const img=el('img',a);img.src=images[v.id];img.alt=v.role||v.id}
+ el('h3',a,v.file||'待补文件');
+ const meta=el('small',a),usage=el('b',a),base=structuredClone(v);
+ const show=()=>{meta.textContent=v.id+'　版本 '+(v.rev||'未标')+'　'+r.status;usage.textContent=[v.role,v.state].filter(Boolean).join(' · ')};
+ show();
+ const edit=el('details',a);el('summary',edit,'编辑资产记录');
+ const fields={rev:'版本',role:'用途',state:'画面状态'},inputs={};
+ for(const [key,label] of Object.entries(fields)){
+  const x=el('input',el('label',edit,label));inputs[key]=x;x.value=v[key]??'';
+  x.oninput=()=>{
+   if(x.value===String(base[key]??'')){if(Object.hasOwn(base,key))v[key]=base[key];else delete v[key]}else v[key]=x.value;
+   if(base.changed||Object.keys(fields).some(k=>v[k]!==base[k]))v.changed=true;else delete v.changed;
+   show();notifyEdits()
+  }
+ }
+ el('button',edit,'还原记录').onclick=()=>{for(const [k,x] of Object.entries(inputs)){x.value=base[k]??'';x.oninput()}};
+ el('small',edit,'仅修改登记。更换原文件后需另行核对摘要和挂载。');
+ el('p',a,'对象　'+(v.objects||[]).map(names).join('、'));
+ el('p',a,'来源　'+((v.parents||[]).join('、')||'未指定')+'　｜　派生　'+(r.derived.join('、')||'无'));
+ el('p',a,'直接挂载　'+(r.direct.join('、')||'无')+'　｜　变更需复查　'+(r.affected.join('、')||'无'));
+ if(r.changes.length)el('p',a,r.changes.join('、'),'bar warn');
+ if(r.sha256){let d=el('details',a);el('summary',d,'查看文件摘要');el('p',d,r.sha256)}
+}
+$('filter').oninput=e=>all('#files article').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
+for(const s of report.slots){
+ const link=s.input?' · '+s.input+' → '+s.staged:'';
+ el('div',$('slots'),s.take+'　'+s.slot+'　'+s.file+'　'+(s.asset||'')+link,'line')
+}
+if(report.draft){
+ const {templates,delivery,materials}=report.draft;
+ el('h3',$('issues'),'任务草稿 · '+delivery.frames+' 帧 · '+delivery.seconds+' 秒');
+ for(const clip of delivery.clips){
+  el('div',$('issues'),clip.step+' · '+templates[clip.step]+'　源帧 ['+clip.start+', '+clip.end+') → 成片 ['+clip.first+', '+clip.stop+')','line')
+ }
+ if(materials?.inventory_id)el('p',$('issues'),'已核对素材清单 · '+Object.keys(materials.bound).length+' 份直接输入 · '+materials.support.length+' 份辅助材料');
+ el('small',$('issues'),'计划切点与实际生成位置可能不同。提交前请用 comfy.cmd plan 检查任务。')
+}
+for(const f of report.issues)el('div',$('issues'),(f.level==='error'?'错误　':'复核　')+f.where+'　'+f.message,'bar '+(f.level==='error'?'err':'warn'));
+if(!report.issues.length)el('p',$('issues'),'已声明的约束未见冲突。未填写的条件不参与检查。请另核对正文是否落实意图，成片是否拍到。','bar');
+const beats=new Map((doc.beats||[]).map(b=>[b.id,b.name||b.id]));
+for(const [key,title] of beats)el('span',$('coverage'),title+' × '+(report.coverage[key]||0),'pill');
+for(const s of report.shots){
+ const a=el('article',$('shots'));el('small',a,s.where+'　段内 '+(s.ms/1000).toFixed(3)+' 秒');
+ el('h3',a,s.intent||'镜头说明');el('p',a,s.beats.map(k=>beats.get(k)||k).join(' → '));el('p',a,'画内　'+s.visible.map(names).join('、'),'dim');
+ for(const [label,values] of [['入镜',s.entry],['出镜',s.exit]]){
+  if(values&&Object.keys(values).length)el('p',a,label+'　'+Object.entries(values).map(([k,v])=>names(k)+' · '+v).join('，'))
+ }
+ if(s.transition)el('p',a,s.transition);
+ if(s.check)el('p',a,'审片问题　'+s.check,'bar warn');
+ for(const [who,line] of s.lines)el('div',a,(who||'未标')+'　'+line,'bar');
+ let d=el('details',a);el('summary',d,'查看镜头正文');el('pre',d,s.body);
+ if(stages.some(st=>st.id===s.stage)){
+  el('button',a,'查看站位').onclick=()=>go(s.stage);
+  const b=el('button',$('timeline'),s.where+'　'+(s.ms/1000).toFixed(2)+' s');b.dataset.scene=s.stage;
+  el('small',b,'　'+s.beats.map(k=>beats.get(k)||k).join(' · '));b.onclick=()=>go(s.stage)
+ }
+}
+if(!stages.length){tabs[0].disabled=true;tab(doc.files?.length||(!report.shots.length&&obj.size)?1:2)}else go(stages[0].id);
+</script></body></html>

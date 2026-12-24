@@ -1,0 +1,310 @@
+{
+  "title": "空座",
+  "note": "8.5 秒 H3 核稿草案。约定是隔桌问票、对折、插入站台回忆、从新角度重看同一次对折并看到缺角。两张桌前俯视图使用同一组人物与道具位置。机位、手法、回忆画面和节奏为本版设计。",
+  "objects": [
+    {
+      "id": "JIA",
+      "name": "甲",
+      "kind": "actor",
+      "anchor": "始终坐在桌西，先看乙问话，再看乙的手。S1。"
+    },
+    {
+      "id": "YI",
+      "name": "乙",
+      "kind": "actor",
+      "anchor": "始终坐在桌东。左拇指固定票靠身一半，右手提起外侧半张向身前合。"
+    },
+    {
+      "id": "DESK",
+      "name": "桌",
+      "kind": "set",
+      "anchor": "横亘于甲乙之间。两镜沿用同一桌边方向。"
+    },
+    {
+      "id": "TICKET",
+      "name": "票",
+      "kind": "prop",
+      "anchor": "米白厚纸，靠乙一半近边有短蓝横条。外侧半张的一角在两次呈现前已缺损，对折后上层缺口下方露出蓝条的一端。"
+    },
+    {
+      "id": "BENCH",
+      "name": "空座",
+      "kind": "set",
+      "anchor": "候车长椅靠镜头的一端空着。"
+    },
+    {
+      "id": "LINE",
+      "name": "黄线",
+      "kind": "set",
+      "anchor": "分隔候车区与轨道的站台边缘。"
+    },
+    {
+      "id": "TRACK",
+      "name": "轨道",
+      "kind": "set",
+      "anchor": "站台黄线之外，制动放气声来自画外列车。"
+    },
+    {
+      "id": "CAM_A",
+      "name": "机位 A",
+      "kind": "camera",
+      "anchor": "轴线南侧，低机位双人中景。"
+    },
+    {
+      "id": "CAM_P",
+      "name": "机位 B",
+      "kind": "camera",
+      "anchor": "候车区内固定远景，望过空座和黄线。"
+    },
+    {
+      "id": "CAM_C",
+      "name": "机位 C",
+      "kind": "camera",
+      "anchor": "从 A 向桌东南移，仍在轴线南侧。抬高、俯视手部。"
+    }
+  ],
+  "stages": [
+    {
+      "id": "table_first",
+      "name": "01 桌前 · 先看动作",
+      "note": "上北下南。甲坐桌西，乙坐桌东。机位 A 位于南侧，低位横拍。画面甲左乙右。虚线示意甲问话时看乙，乙看票。票角沿机位 A 的视线被乙右指遮住。桌面点标在近边内侧。",
+      "nodes": [
+        {
+          "id": "JIA",
+          "x": 33,
+          "y": 40,
+          "angle": 0,
+          "look": "YI",
+          "pose": "坐"
+        },
+        {
+          "id": "YI",
+          "x": 67,
+          "y": 40,
+          "angle": 180,
+          "look": "TICKET",
+          "pose": "坐"
+        },
+        {
+          "id": "DESK",
+          "x": 46,
+          "y": 60,
+          "angle": 0
+        },
+        {
+          "id": "TICKET",
+          "x": 59,
+          "y": 46,
+          "angle": 0
+        },
+        {
+          "id": "CAM_A",
+          "x": 50,
+          "y": 94,
+          "angle": 270
+        }
+      ],
+      "layout": "table"
+    },
+    {
+      "id": "platform",
+      "name": "02 站台 · 回忆",
+      "note": "独立时空。观众先看到近侧长椅空出来的一端，再看到远处黄线和轨道。画外列车放气声和冷色晨光给出切入线索。",
+      "nodes": [
+        {
+          "id": "BENCH",
+          "x": 36,
+          "y": 49,
+          "angle": 0
+        },
+        {
+          "id": "LINE",
+          "x": 65,
+          "y": 34,
+          "angle": 0
+        },
+        {
+          "id": "TRACK",
+          "x": 66,
+          "y": 8,
+          "angle": 0
+        },
+        {
+          "id": "CAM_P",
+          "x": 48,
+          "y": 87,
+          "angle": 270
+        }
+      ]
+    },
+    {
+      "id": "table_replay",
+      "name": "03 桌前 · 重看缺角",
+      "note": "桌、甲乙和票复用 01 的现场位置。机位 C 向桌东南移并抬高，对准乙手与票。从上方掠过右指看清折后上层的缺角。甲仍坐在桌西，画框只取乙的手与票。",
+      "nodes": [
+        {
+          "id": "JIA",
+          "x": 33,
+          "y": 40,
+          "angle": 0,
+          "look": "TICKET",
+          "pose": "坐"
+        },
+        {
+          "id": "YI",
+          "x": 67,
+          "y": 40,
+          "angle": 180,
+          "look": "TICKET",
+          "pose": "坐"
+        },
+        {
+          "id": "DESK",
+          "x": 46,
+          "y": 60,
+          "angle": 0
+        },
+        {
+          "id": "TICKET",
+          "x": 59,
+          "y": 46,
+          "angle": 0
+        },
+        {
+          "id": "CAM_C",
+          "x": 80,
+          "y": 78,
+          "angle": 219
+        }
+      ],
+      "layout": "table"
+    }
+  ],
+  "beats": [
+    {
+      "id": "table_pair",
+      "name": "甲乙隔桌坐",
+      "count": 1
+    },
+    {
+      "id": "ask",
+      "name": "甲问“票呢？”",
+      "count": 1
+    },
+    {
+      "id": "fold",
+      "name": "乙对折纸票，在成片中从两个角度呈现同一次动作",
+      "count": 2
+    },
+    {
+      "id": "platform_memory",
+      "name": "切站台回忆",
+      "count": 1
+    },
+    {
+      "id": "reveal",
+      "name": "返桌重现时，合拢后才看清票的缺角",
+      "count": 1
+    }
+  ],
+  "locked_order": [
+    "table_pair",
+    "ask",
+    "fold",
+    "platform_memory",
+    "fold",
+    "reveal"
+  ],
+  "takes": [
+    {
+      "id": "Seat-A",
+      "mode": "T2VA",
+      "frames": 209,
+      "keep": [
+        0,
+        204
+      ],
+      "shots": [
+        {
+          "ms": 0,
+          "stage": "table_first",
+          "visible": [
+            "JIA",
+            "YI",
+            "DESK",
+            "TICKET"
+          ],
+          "beats": [
+            "table_pair",
+            "ask",
+            "fold"
+          ],
+          "lines": [
+            {
+              "speaker": "S1",
+              "text": "票呢？"
+            }
+          ],
+          "intent": "先交代两人隔桌，等问句收口才看乙合票。让观众读到合拢与压实，直到硬切时都看不见缺角。",
+          "in": {
+            "桌前.纸票": "乙手中，未对折"
+          },
+          "out": {
+            "桌前.纸票": "乙手中，已对折"
+          },
+          "body": "Live-action drama. A locked, low side-on medium two-shot holds Jia seated on screen left and Yi seated on screen right across a wood table. A bar of warm window light falls across the tabletop. Yi looks down at an open cream paper ticket with a short blue stripe near the edge of the inner half. Jia (S1), a seated adult with a slightly dry middle-register voice, looks straight at Yi and quietly asks in measured Mandarin, <d>[Chinese] 票呢？</d> Jia closes their mouth. After a short pause, Yi pins the inner half of the ticket with the left thumb and lifts the outer half by its far edge with the right fingers. The right fingers bring the outer half inward until the halves meet. A short, dry paper rasp sounds at contact. The camera sees the fold in profile. Yi's right fingertips screen the far corner from this low view until the cut.",
+          "check": "缺角是否始终被手指遮住？"
+        },
+        {
+          "ms": 3250,
+          "stage": "platform",
+          "visible": [
+            "BENCH",
+            "LINE",
+            "TRACK"
+          ],
+          "beats": [
+            "platform_memory"
+          ],
+          "lines": [],
+          "intent": "两秒站台回忆。空座带出等待，冷色和画外制动放气提示时空改变。",
+          "transition": "纸响收住后硬切远景，暖桌面换成冷蓝晨光。画外制动放气在站台画面起头。",
+          "in": {
+            "回忆.长椅": "近侧空座"
+          },
+          "out": {
+            "回忆.长椅": "近侧空座"
+          },
+          "body": "the shot cuts to a locked wide view of a station platform in cool blue morning light. The empty near end of a bench occupies the left third. A yellow safety line leads away to the tracks beyond it. The same instant the platform appears, a train's air brakes hiss once from farther down the platform, outside the frame. A shallow draft brushes grit across the concrete. The bench stays empty through the cut.",
+          "check": "空座和画外刹车声能让观众理解这次闪回吗？"
+        },
+        {
+          "ms": 5250,
+          "stage": "table_replay",
+          "visible": [
+            "YI",
+            "TICKET",
+            "DESK"
+          ],
+          "beats": [
+            "fold",
+            "reveal"
+          ],
+          "lines": [],
+          "intent": "暖光、蓝条、相同指位和同一声响把观众带回第一次合票。上层落平后，斜边和下层纸的反差第一次交代缺角。",
+          "transition": "切回桌前同一次对折的起势，从较高的东南斜侧机位重现。乙左拇指落点、抬票方向、合拢速度和纸响沿用首镜。",
+          "in": {
+            "桌前.纸票": "乙手中，未对折"
+          },
+          "out": {
+            "桌前.纸票": "乙手中，已对折"
+          },
+          "body": "the shot cuts back to the same warm bar of window light on the wood, from a higher three-quarter angle close to Yi's hands. Begin at the same open-ticket position from the earlier fold, with the same short blue stripe on the inner half, the left thumb bracing that half and the right fingers on the far edge. Yi lifts that outer half and brings it inward in one smooth pass at the same pace as before. The same short, dry paper rasp lands as the halves meet. The upper half settles flat. The higher angle sees past the right fingertips and makes a small triangular gap at one corner of the upper leaf clear for the first time. The end of the blue stripe on the lower leaf shows through the gap against the pale ticket. Warm raking light picks out the diagonal torn edge. Hold the resulting fold still long enough to read its outline.",
+          "check": "动作和纸响能否对上首镜，让人认出是同一次折票？这时缺角是否清楚？"
+        }
+      ],
+      "sound": "A low indoor room tone, Jia's close voice, and a single dry paper rasp on each presentation of the fold. The station cut comes with one airy brake hiss from down the platform and a trace of moving air. The return restores the same indoor tone and repeats the identical paper rasp at the same moment of the fold.",
+      "music": "N/A"
+    }
+  ]
+}

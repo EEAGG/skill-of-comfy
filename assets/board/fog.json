@@ -1,0 +1,125 @@
+{
+  "takes": [
+    {
+      "id": "A1",
+      "mode": "I2VA",
+      "frames": 124,
+      "keep": [
+        0,
+        90
+      ],
+      "assets": {
+        "Picture": [
+          "Lin-C1.png"
+        ]
+      },
+      "shots": [
+        {
+          "ms": 0,
+          "body": "Hand-drawn 2D animation. The close-up starts on the keeper from <Picture 1>, cropped at the yellow raincoat collar. Black bangs shade her brows, a silver star clip catches window light, and pale waves roll in the round porthole at screen right. The young woman (S1) speaks in a clear, restrained mid-register Mandarin voice at an even pace, <d>[Chinese] 这里是灯塔，请回答。</d> Her lips close. She listens to a short burst of radio static, then looks down to screen left. The camera holds on her eyes as she waits."
+        }
+      ],
+      "sound": "A faint radio hiss swells into dry static and recedes. Muted surf continues outside.",
+      "music": "N/A"
+    },
+    {
+      "id": "A2",
+      "mode": "FL2VA",
+      "frames": 124,
+      "keep": [
+        46,
+        124
+      ],
+      "assets": {
+        "Picture": [
+          "Pair-1.png",
+          "Touch-2.png"
+        ]
+      },
+      "shots": [
+        {
+          "ms": 0,
+          "body": "Hand-drawn 2D animation. The static medium shot opens on <Picture 1>. The keeper in the yellow coat sits on the right, her gloved right hand resting flat on the wooden table. On the left, a white wolf bust sits on a black plinth. The brass flower switch on its chest is dark. She studies the switch for two seconds, raises her hand and extends her index finger leftward. Her fingertip meets the flower with a dry click. The button sinks slightly and glows red around the fingertip. She holds the pressure. The gesture, glow, table edge and porthole settle into <Picture 2>."
+        }
+      ],
+      "sound": "Radio hiss fades under a soft glove scrape. One mechanical click gives way to a steady electrical hum.",
+      "music": "N/A"
+    },
+    {
+      "id": "A3",
+      "mode": "L2VA",
+      "frames": 124,
+      "keep": [
+        52,
+        124
+      ],
+      "assets": {
+        "Picture": [
+          "Light-T1.png"
+        ]
+      },
+      "shots": [
+        {
+          "ms": 0,
+          "body": "Hand-drawn 2D animation. A fixed wide view frames a white lighthouse with a red stripe on dark rocks to the left of a low orange sunset. The lantern room is dark. Wind folds the waves into white foam. After a short pause the glass turns amber, then a tight beam reaches to the right across the storm clouds. Two distant horn notes rise over the water. The final frame matches the glowing lantern, horizontal beam, coastal silhouette and warm horizon of <Picture 1>."
+        }
+      ],
+      "sound": "Wind and breaking waves fill the field. Two separated low horn notes come from far offshore after the lamp lights.",
+      "music": "N/A"
+    },
+    {
+      "id": "B",
+      "mode": "Ref2VA",
+      "frames": 243,
+      "keep": [
+        0,
+        240
+      ],
+      "assets": {
+        "Picture": [
+          "Lin-C1.png",
+          "Pair-1.png",
+          "Light-T1.png"
+        ]
+      },
+      "shots": [
+        {
+          "ms": 0,
+          "body": "A still close-up holds <Subject 1> just left of the round porthole. A strip of pale sea moves in the glass behind her right shoulder. A silver star sits against the straight dark hair above her temple. Her chin tilts slightly toward an unseen radio below the frame. The keeper (S1), a young woman with a clear middle-register voice, calls in measured Mandarin, <d>[Chinese] 这里是灯塔，请回答。</d> Her lips close on the final syllable. A little dry static rises from below the frame and breaks off. She waits for a beat, then drops her gaze toward the lower left. The camera holds still so the movement of her eyes is easy to read."
+        },
+        {
+          "ms": 3500,
+          "body": "the camera cuts to a medium view along the same line of sight. <Subject 1> occupies the right half of the frame with her brown glove resting on the desk. <Subject 2> sits on the left, its black base flat against the wood. The brass flower is still dark. A pale rim of window light picks out the white tips of the carved ears. Keeping her eyes on the button, the keeper lifts her right hand from the table, extends her index finger and reaches across the gap. Her fingertip pushes the flower inward. A hard click sounds at contact. Red light fills the petals around the edge of her glove. The base stays planted and she holds the button down as an electrical hum begins."
+        },
+        {
+          "ms": 6500,
+          "body": "the shot cuts to a static wide view of <Subject 3> on its rocky point at dusk. The tall white tower rises on the left third of the image. A dark red stripe wraps around the wall just below the railing. The hum gives way to wind and surf. Amber light blooms inside the lantern room and a narrow shaft of gold sweeps outward to the right, reaching the far edge of the frame beneath a shelf of blue clouds. Two short, low horn notes answer from somewhere beyond the right edge. The beam holds steady while the nearest wave folds over the rocks and recedes."
+        }
+      ],
+      "sound": "Soft surf runs beneath a thread of dry radio hiss. Leather brushes the table and a close mechanical click punctuates a low hum. Wind and breaking waves open up outside, followed by two distant horn notes.",
+      "music": "N/A",
+      "subject_definitions": "<Subject 1> is the young keeper from <Picture 1> and <Picture 2>, with a black bob, silver star hair clip, red scarf and ochre raincoat.\n<Subject 2> is the signal switch from <Picture 2>, a white wolf bust on a black base with a single brass flower button on its chest.\n<Subject 3> is the coastal lighthouse from <Picture 3>, with a red stripe, an amber lantern and a narrow beam pointing right.",
+      "summary": "[reference generation] <Subject 1> gets static in answer to her call, presses <Subject 2> and lights <Subject 3>. A distant boat answers.",
+      "retention_analysis": "<Subject 1> (appears in [Shot 1], [Shot 2]): fully_preserved - hair, clip, scarf, coat and facial proportions.\n<Subject 2> (appears in [Shot 2]): fully_preserved - carved muzzle, black circular base and brass flower outline.\n<Subject 3> (appears in [Shot 3]): fully_preserved - tower silhouette, red stripe, amber glass and direction of the beam.",
+      "style": "The target video uses hand-drawn 2D cel animation with fine ink contours and softly painted backgrounds. Cool blue-green shadows inside the signal room set off the warm yellow coat and the last sunlight outside."
+    },
+    {
+      "id": "C",
+      "mode": "T2VA",
+      "frames": 124,
+      "keep": [
+        0,
+        124
+      ],
+      "assets": {},
+      "shots": [
+        {
+          "ms": 0,
+          "body": "Hand-drawn 2D animation. In a static wide shot a white lighthouse with a narrow red stripe occupies the left third of a rocky headland at dusk. A dark wave breaks against the rocks. Behind the lantern glass a point of amber light grows into a steady beam reaching right across the water. Two short foghorn notes answer from beyond the frame."
+        }
+      ],
+      "sound": "A low swell breaks into foam. Wind falls away briefly as two low horn notes answer from offshore.",
+      "music": "N/A"
+    }
+  ]
+}

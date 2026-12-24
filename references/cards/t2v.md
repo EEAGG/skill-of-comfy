@@ -1,6 +1,6 @@
 # t2v · H3 文生视频 · Sakura 8 步
 
-只写一个连续事件。默认 Sakura，指定 AWQ 选 t2v-awq，需无加速路线选 t2v-20。
+可保持长镜，也可按信息变化切镜。默认 Sakura，指定 AWQ 选 t2v-awq，需无加速路线选 t2v-20。
 
 **依据**　历史产物 · 通过预检。来源 `SakuraTE_AB/sakura_roll_0_00001_.mp4`。
 

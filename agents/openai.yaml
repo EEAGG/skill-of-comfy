@@ -1,0 +1,4 @@
+interface:
+  display_name: "ComfyUI Desktop 影像制作"
+  short_description: "用本机 ComfyUI 规划分镜、管理素材、生成图像与视频并验收成片"
+  default_prompt: "用 $comfyui-desktop 根据我的故事和素材设计分镜，生成本机可用的任务草稿并预检，暂不渲染。"

@@ -38,6 +38,9 @@ def metadata(path,mtime,size,kind):
         with Image.open(path) as img:
             size=img.size
             img.verify()
+        with Image.open(path) as img:
+            if img.getexif().get(274) in (5,6,7,8):
+                size=size[::-1]
         return dict(size=size)
     import av
     with av.open(str(path)) as m:

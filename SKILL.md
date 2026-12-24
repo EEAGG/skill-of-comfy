@@ -1,26 +1,43 @@
 ---
 name: comfyui-desktop
-description: 用本机 ComfyUI Desktop 生图、改图、制作角色设定和多镜头视频，组合 H3、Krea2、ControlNet 工作流，检查成片、追踪反馈并修订。
+description: 在 Windows 本机用 ComfyUI Desktop 制作和修订图像、短剧与长视频。适合需要 MiniMax H3 或 H3-Image 分镜、可视化站位、素材管理、Krea2 与 ControlNet 工作流、任务预检、渲染或音画验收的请求。
 ---
 
-# 按目标制作
+# ComfyUI Desktop 影像制作
 
-用本文件同目录的 comfy.cmd。PowerShell 示例中的目录替换为本技能目录。
+从用户已有的剧本、素材、任务或成片继续。先分清本次交付是创作方案、可执行计划、生成结果还是验收意见。只做设计或检查时保持离线，不触发采样。用户明确要求核对本机节点时可做实时预检。
 
-    & "<技能目录>\comfy.cmd" find 双人
+## 找到入口
 
-多份外部素材先读 `wiki planning`。用 `inventory 素材.json 原始目录 --goal video`（图片用 image）收集完整输入。逐项查看后填写观察、角色、排除理由和场景约束。用 `routes 素材.json` 比较候选，再写 choice。不要先选模板再挑图。没有直接匹配时说明容量缺口，评估组合或自定义图。
+命令相对于本文件同目录的 [comfy.cmd](comfy.cmd)。从项目目录调用它，计划、素材清单与输出留在项目目录。后文命令省略启动器。
 
-已有任务先用 `report 任务.json` 恢复进度、验收缺项和反馈。收到修改意见先用 `feedback 任务.json --id 稳定编号 --check "验收条件"` 逐条登记，同一问题复用编号，有定位加 --at。再按 `wiki production` 选择 revise 或重新绑定后期文件。不要跳过反馈登记或将旧通过视为用户认可。
+```powershell
+$comfy = "<技能目录>\comfy.cmd"
+& $comfy find 双人
+& $comfy params pose-cast
+```
 
-1. 用户指定模板时核对其适用性。用 `find 关键词` 和 `params 模板名` 看用途和调参。多步骤视频先读 `wiki production`。需拼接的独立片段按最终顺序加 --sequence，核对总时长和重叠。
-2. `draft 任务.json 模板名 --inventory 素材.json` 创建计划。无清单时省略最后两个参数。按需读取 wiki，角色设定见 character，剧情见 drama，长动作见 pose-long，分窗见 20s，动作见 motion，美术见 styles，组合见 compose。
-3. 外部素材先 `stage 文件路径`。填 in，按需用 set 覆盖参数，前序结果写 `@步骤ID.out1`。用 `plan 任务.json --preview` 核对绑定并解决 blocks_submit。background_alerts 仅供对照原图。要求执行时用 `plan 任务.json --submit`，超时用原计划 `--resume`，不要重复提交。
-4. 视频验收先读 `wiki review`。经过拼接、修补、转码或混音时，最后用 `finalize 任务.json 实际成片.mp4` 绑定文件，后续 review 命令加 --final。对照创作意图、素材和播放结果判断转场和动作。视觉提示无需逐条消除，技术疑点见 unresolved。抽帧不能代替播放，频谱不能代替试听，缺少能力时保留待查。
-5. 交付前用 report 核对最终文件、覆盖率和缺项。delivery_ready 为真才用 `review 任务.json --release --output 新成片.mp4` 导出，已绑定成片时加 --final。核对实际路径与摘要，按证据范围报告。实例异常见 `wiki instance`，不要自行改启动校验。
+用 `wiki 主题名` 查看对应指南，`show 模板名` 查看接线和依赖。只读当前决策需要的内容。
 
-## 模型专用规则
+| 当前任务 | 按需读取 | 要解决的问题 |
+|---|---|---|
+| 已有任务、修改意见或交片 | [制作与反馈](references/production.md) · [验收](references/review.md) | 先用 `report 任务.json` 确认版本、缺项和可复用结果 |
+| 剧本、分镜、文戏与动作 | [改编](references/story.md) · [镜头与表演](references/shots.md) | 确定观众此刻应知道什么，哪些信息要留到后面 |
+| 画站位、查版本、核原句和节拍 | [场面调度](references/staging.md) · [连续性](references/continuity.md) · [工作台](references/board.md) | 用 `board 分镜.json --out 新目录` 出图和报告。需要任务草稿时加 `--draft` |
+| 多份外部素材、选图和组合 | [素材选型](references/planning.md) · [目录](references/index.md) · [组合](references/compose.md) | 用实际素材角色匹配端口、时间锚点和输出 |
+| 生图、改图、角色或道具 | [资产制作](references/assets.md) · [美术](references/styles.md) · [角色设定](references/character.md) | 判断要保持身份、结构、构图还是局部像素 |
+| H3 视频、对白与长镜头 | [提示与接线](references/h3.md) · [剧情重演](references/drama.md) · [分窗](references/20s.md) | 根据真实分支写提示，区分镜头、生成段和采样窗口 |
+| 姿态控制与动作迁移 | [动作](references/motion.md) · [长动作](references/pose-long.md) | 区分动作原片、已有骨架、外观参考与声音 |
+| 裁切、拼接与混音 | [实拍剪辑](references/measured-edit.md) · [成片时间轴](references/production.md) | 用 `cutcheck 剪辑单.json` 核对源帧、事件及剪辑余量 |
+| 模型选择、参数与运行异常 | [模型](references/models.md) · [参数](references/parameters.md) · [实例](references/instance.md) | 核对实际安装与报错，保留用户实例配置 |
 
-仅当草稿含 `h3` 视频步骤时，写提示前先读 `wiki h3`。按实际分支和素材标签写动作，保留草稿中的结构化字段。多参考、分窗、交互或对白任务先用 `plan 任务.json --preview` 核对最终文本、引导点和警告。不要把窗口当成切镜。一次性动作和道具交接填 cues，用户要求和已知问题写进 checks，逐帧要求设 review 为 all。
+## 创作与校验
 
-success 只说明渲染完成。抽样不能声称逐帧通过。其他模型、单图、设定图、骨架提取和剪辑沿用各自配方。
+分开记录用户约定、素材能证明的事实与待试的拍法。只锁定确认过的原句、事件或时长。站位不清时画图，换图时沿派生关系查影响。保留有意的越轴、跨场、倒叙、重复或画外声。检查结果定位到具体镜头，说明如何通过画面或声音验证。不要把一组样片的镜长、切点或引导帧当作通用规则。
+
+## 从计划到交付
+
+- **素材与计划**　多份输入先用 `inventory` 盘点，实际查看后填写观察、角色和场景约束，再用 `routes` 比选并记录 choice。用 `stage` 暂存选中的输入。普通任务用 `draft 任务.json 模板名`，有清单时加 `--inventory 素材.json`。已有任务草稿可直接检查。
+- **预检**　含 h3 的步骤按编码器实际接线填结构化字段。用 `plan 任务.json --preview` 核对绑定、对白、引导点、剪辑范围和 blocks_submit。纯原生要求先查 `status`，在运行中的实例上给预检和提交都加 `--native-only`。自定义 API 图用 `run`。缺依赖时说明影响，未经授权不改实例、下载权重或安装插件。
+- **执行**　用户要求生成时用 `plan 任务.json --submit`。超时先查状态，用同一任务 `--resume`，避免重复入队。收到已有视频的修改要求时用 `feedback` 登记，再决定 `revise` 或重新绑定后期文件。
+- **验收**　视频经过剪辑、修补或混音后，用 `finalize` 绑定实际成片，后续 `review` 加 `--final`。分别报告渲染状态、抽帧范围、连续播放与试听证据。缺失项明确留待复核。用 `report` 核对交付条件，delivery_ready 为真时才执行 `review --release`。

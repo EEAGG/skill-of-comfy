@@ -18,7 +18,15 @@ def main():
     sub("show").add_argument("name")
     sub("params").add_argument("name")
     sub("looks")
-    sub("wiki").add_argument("page",choices=["models","compose","instance","parameters","20s","index","motion","styles","pose-long","drama","character","h3","review","planning","production"])
+    pages=sorted(p.stem for p in WIKI.glob("*.md") if p.is_file())
+    sub("wiki",help="Read a topic from references (default: index)").add_argument(
+        "page",nargs="?",default="index",choices=pages)
+    import board
+    board_cli=sub("board",help="Offline staging, asset lineage, shot audit and optional H3 plan")
+    board.configure(board_cli)
+    p=sub("cutcheck",help="Check measured source events against retained edit ranges")
+    p.add_argument("edit",type=Path)
+    p.add_argument("--media",type=Path)
     p=sub("inventory",help="Inventory files or source directories before selecting templates")
     p.add_argument("file",type=Path)
     p.add_argument("sources",nargs="+",type=Path)
@@ -107,6 +115,16 @@ def main():
     sub("node").add_argument("name")
     a=parser.parse_args()
     c=a.action
+    if c=="board":
+        raise SystemExit(board.run(a,board_cli))
+    if c=="cutcheck":
+        import cutcheck
+        try:
+            result=cutcheck.inspect(json.loads(load(board.example_path(a.edit))),a.media)
+        except (ValueError,KeyError,TypeError,OSError,AttributeError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result,ensure_ascii=False))
+        raise SystemExit(int(bool(result["errors"])))
     if c=="review":
         flags=[part.split("=",1)[0] for part in sys.argv[2:] if part.startswith("--")]
         require(len(flags)==len(set(flags)),"Use one review action and one note per call")

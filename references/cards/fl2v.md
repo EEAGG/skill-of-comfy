@@ -2,6 +2,8 @@
 
 image1 起点，image2 终点。保证左右一致，说明过渡路径。竖屏用 fl2v-portrait。
 
+本模板的 CreateVideo 只接画面，输出无声。需要声音时可选 [audio-fl](audio-fl.md) 引导或另配完整音轨。不要把提示词中的声音描述当成实际音轨。
+
 **依据**　历史产物 · 通过预检。来源 `H3_Anime_Dance/native_segment_01_00001_.mp4`。
 
 [API 图](../../assets/fl2v.json) · [索引](../index.md) · [组合](../compose.md) · [模型](../models.md)

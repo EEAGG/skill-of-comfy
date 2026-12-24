@@ -161,6 +161,9 @@ def routes(doc, catalog, assets):
             continue
         if name=="pose-map":
             continue  # A control signal, not a finished video.
+        if name=="patch" and len({tuple(r["source"]["size"]) for r in doc["sources"]
+                                  if r["role"]=="reference"})>1:
+            continue
         if name=="cw-drama":
             if not counts["skeleton"] and not counts["motion"]:
                 continue
@@ -187,6 +190,13 @@ def routes(doc, catalog, assets):
         options.append(dict(template=name, keyframes=temporal, prompts=caps["prompt"],default_seconds=seconds,
                             timing="source" if name=="cw-pose" else "adjustable" if name.startswith("cw-") else "template",
                             note=library.family(name)[3]))
+    if (doc["goal"]=="video" and counts["reference"]==2 and doc["minimum_seconds"]<=124/24
+            and not any(counts[k] for k in ("motion","skeleton","clip","keyframe","soundtrack"))
+            and {"duo","edit-awq","guide","guide2"}<=catalog.keys()):
+        for name,guide,note in (("asset-action","guide","双图合成，事件后保持目标姿态"),
+                                ("asset-action-late","guide2","增加起手前的等待图，检查动作是否过急")):
+            options.append(dict(template=name,steps=["duo","edit-awq",guide],timing="chain",
+                                default_seconds=124/24,note=note+"。见 wiki assets"))
     return dict(roles=dict(counts), candidates=options,background_alerts=background_alerts(doc),
                 next="Compare timing, guide roles and mood before choosing" if options else
                 "No direct fit. Evaluate a chain or custom graph. Never drop sources to fill a preset.")

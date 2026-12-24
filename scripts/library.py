@@ -13,8 +13,10 @@ FAMILIES=[
 ("keys5 extend2","同一场景的关键姿态序列","关键帧 续画 五图 分镜 跳舞","从文字创建五图用 keys5，已有 image1 续两图用 extend2。各 prompt 按时间顺序描述定格，锁定服饰、画幅和地平线。"),
 ("krea","写实空间与灯光设计","写实 摄影 建筑 室内 夜景 产品 电影","先指定景别、消失点与主光方向，再写人物或产品材质。原型竖构图，转横向须同时调整两处画布。"),
 ("krea-ref krea-pair krea-trio","参考画风和布景迁移","画风 风格 风格迁移 参考图 多人 合影 写实 换景 场景","按素材数选一到三图。建议依次交代主体、环境、材质风格。多图条件共同生效，提示须明确各图职责。"),
-("t2v t2v-awq t2v-20","纯文字短镜头","短视频 文生视频 空镜 转场 街景","只写一个连续事件。默认 Sakura，指定 AWQ 选 t2v-awq，需无加速路线选 t2v-20。"),
+("t2v t2v-awq t2v-20","纯文字短镜头","短视频 文生视频 空镜 转场 街景","可保持长镜，也可按信息变化切镜。默认 Sakura，指定 AWQ 选 t2v-awq，需无加速路线选 t2v-20。"),
 ("i2v i2v-portrait","锁定首帧后运动","图生视频 眨眼 呼吸 推镜 竖屏","image1 是起点。写主体运动方向、速度和运镜。竖画幅用 i2v-portrait。"),
+("l2v","单尾帧收束","尾图 末帧 尾帧 l2va 终点","image1 只作尾图。由目标画面倒推起态。"),
+("ref2 ref3","多图自由参考","雾灯 全参考 三图 双图 分镜 ref2va 短剧 道具 数字资产","双图用 ref2，三图用 ref3。按实际取材分配主体，镜头数量独立。"),
 ("identity","角色自由换镜","参考图 身份 一致性 动漫 运镜 重构","image1 提供身份和造型，镜头可以重新构图。明确保留特征和新景别。要从指定画面起步用 i2v。"),
 ("fl2v fl2v-portrait","两端定姿转场","首尾帧 变形 转身 过渡 竖屏","image1 起点，image2 终点。保证左右一致，说明过渡路径。竖屏用 fl2v-portrait。"),
 ("guide guide2","中间姿态约束","关键动作 抬手 跨步 行走 走路 转身 轨迹","image1、2 是首尾。image3 和可选 image4 依时间给转折姿势。多一个转折用 guide2。"),
@@ -50,8 +52,10 @@ def find(cat,query):
     hits=[]
     extra={"cel":"动画 动漫 赛璐璐 平涂","ink":"水墨 国画","film":"夜景 电影","studio":"产品 静物 棚拍","interior":"室内 建筑","detail":"微细节 插画 纹理"}
     if words:
-        if all(w in "asset-action 人物 道具 物品 数字资产 机关 触发 按键 接触 保持 动画 短剧" for w in words):
-            hits.append("人物操作道具并保持 · draft 任务.json asset-action · wiki production")
+        if all(w in "可视化站位 机位 调度 视线 资产管理 版本 分镜自动校验 核稿 雾灯 空座 board" for w in words):
+            hits.append("站位、数字资产与分镜核稿 · wiki board · board 分镜.json --out 新目录")
+        if all(w in "asset-action-late 人物 道具 物品 数字资产 机关 触发 按键 接触 保持 动画 短剧 关键词" for w in words):
+            hits.append("人物操作道具并保持 · draft 任务.json asset-action 或 asset-action-late · wiki assets")
         if all(w in "动漫 长视频 动漫长视频流 短剧 分镜 剪接 资产 制作方法" for w in words):
             hits.append("多镜头制作与验收 · wiki production")
         for key,(label,_,base,_) in LOOKS.items():
@@ -68,4 +72,4 @@ def find(cat,query):
 
 def describe(name,spec):
     names,title,_,tip=family(name)
-    return dict(name=name,purpose=title,choice=tip,variants=names.split(),card="wiki/cards/"+name+".md",**spec)
+    return dict(name=name,purpose=title,choice=tip,variants=names.split(),card="references/cards/"+name+".md",**spec)
