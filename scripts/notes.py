@@ -45,6 +45,9 @@ HELP={
  'volume':'增益 dB。数值更负则更轻，叠加后留出峰值余量。'
 }
 def hint(node,key):
+    if node["class_type"]=="Morphology":return "闭运算核宽，奇数。按原稿线宽和细节调整。"
+    if node["class_type"]=="ImageBlend":
+        return "原稿叠线强度 0–1" if node["inputs"]["blend_mode"]=="multiply" else "色层去细暗线程度 0–1，0 保留原始底色。"
     cls=node['class_type']
     if cls=='SolidMask':return ('整张画布' if node['inputs']['value']==0 else '改动矩形')+'的尺寸 px。'
     if cls=='MaskComposite':return '矩形左上角相对画布原点的像素偏移。'
@@ -66,7 +69,10 @@ def annotate(name,g,spec,purpose,choice):
     for field in spec['params']:
         i,k=field.split('.',1)
         node=g[i]
-        node.setdefault('_meta',{}).setdefault('parameters',{})[k]=hint(node,k)
+        text=hint(node,k)
+        if name=="gray-color":
+            text="原稿明暗权重 0–1，1 取原稿 Y。" if i=="5" else "色彩强度 0–1，0 为灰阶，1 取彩稿色度。"
+        node.setdefault('_meta',{}).setdefault('parameters',{})[k]=text
     for slot,field in spec['inputs'].items():
         i,k=field.split('.',1)
         g[i].setdefault('_meta',{}).setdefault('slots',{})[slot]=k

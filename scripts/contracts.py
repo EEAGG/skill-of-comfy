@@ -128,6 +128,21 @@ def check(name,g,future=(),expected=None):
             media[k]=metadata(p,st.st_mtime_ns,st.st_size,cls[4:].lower())
         except Exception as e:
             raise ValueError(f"{name} {k} expected {cls[4:]} for {rel}: {str(e)[:135]}") from None
+    if name in ("reink","gray-color"):
+        require(len({m["size"] for m in media.values()})<=1, f"{name} requires aligned images of identical size")
+        if name=="reink":
+            k=x(3)["kernel_size"]
+            require(type(k)==int and 3<=k<=999 and k%2==1, "reink requires an odd kernel size from 3 to 999")
+        controls=(4,5) if name=="reink" else (5,7)
+        for i in controls:
+            require(0<=x(i)["blend_factor"]<=1, f"{name} blend_factor must be in [0,1]")
+        from PIL import Image
+        for node in media:
+            with Image.open(safe(INPUT,x(node)["image"])) as img:
+                require(getattr(img, "n_frames", 1)==1, f"{name} requires still images")
+                if "A" in img.getbands() or "transparency" in img.info:
+                    require(img.convert("RGBA").getchannel("A").getextrema()==(255,255),
+                            f"{name} image{node} must be opaque. Flatten transparency first")
     if name=="patch":
         canvas=(x(3)["width"],x(3)["height"])
         require(all(m["size"]==canvas for m in media.values()),"patch needs two aligned images matching mask canvas 3")

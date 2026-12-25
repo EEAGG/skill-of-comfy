@@ -161,7 +161,7 @@ def routes(doc, catalog, assets):
             continue
         if name=="pose-map":
             continue  # A control signal, not a finished video.
-        if name=="patch" and len({tuple(r["source"]["size"]) for r in doc["sources"]
+        if name in ("patch","reink","gray-color") and len({tuple(r["source"]["size"]) for r in doc["sources"]
                                   if r["role"]=="reference"})>1:
             continue
         if name=="cw-drama":

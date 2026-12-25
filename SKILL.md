@@ -1,6 +1,6 @@
 ---
 name: comfyui-desktop
-description: 在 Windows 本机用 ComfyUI Desktop 制作和修订图像、短剧与长视频。适合需要 MiniMax H3 或 H3-Image 分镜、可视化站位、素材管理、Krea2 与 ControlNet 工作流、任务预检、渲染或音画验收的请求。
+description: 在 Windows 本机用 ComfyUI Desktop 制作和修订图像、短剧与长视频。适合需要 MiniMax H3 或 H3-Image 分镜、线稿上色、灰度稿上色、可视化站位、素材管理、Krea2 与 ControlNet 工作流、任务预检、渲染或音画验收的请求。
 ---
 
 # ComfyUI Desktop 影像制作
@@ -25,6 +25,7 @@ $comfy = "<技能目录>\comfy.cmd"
 | 剧本、分镜、文戏与动作 | [改编](references/story.md) · [镜头与表演](references/shots.md) | 确定观众此刻应知道什么，哪些信息要留到后面 |
 | 画站位、查版本、核原句和节拍 | [场面调度](references/staging.md) · [连续性](references/continuity.md) · [工作台](references/board.md) | 用 `board 分镜.json --out 新目录` 出图和报告。需要任务草稿时加 `--draft` |
 | 多份外部素材、选图和组合 | [素材选型](references/planning.md) · [目录](references/index.md) · [组合](references/compose.md) | 用实际素材角色匹配端口、时间锚点和输出 |
+| 线稿、灰度稿上色或参考配色 | [白底线稿](references/coloring.md) · [灰度填色稿](references/grayscale.md) | 先辨认原稿的明暗作用。用 `inkcheck` 核对线形或局部明暗，合成前检查色块位置 |
 | 生图、改图、角色或道具 | [资产制作](references/assets.md) · [美术](references/styles.md) · [角色设定](references/character.md) | 判断要保持身份、结构、构图还是局部像素 |
 | H3 视频、对白与长镜头 | [提示与接线](references/h3.md) · [剧情重演](references/drama.md) · [分窗](references/20s.md) | 根据真实分支写提示，区分镜头、生成段和采样窗口 |
 | 姿态控制与动作迁移 | [动作](references/motion.md) · [长动作](references/pose-long.md) | 区分动作原片、已有骨架、外观参考与声音 |

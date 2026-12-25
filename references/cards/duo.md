@@ -38,3 +38,5 @@ image1 定义身份与比例，image2 提供姿态或场景。提示明确 <Pict
 | `7.sampler_name` | "euler" | 采样器。图片用 euler，H3 视频用 res_multistep。避免同时换调度。 |
 | `7.scheduler` | "simple" | 噪声调度。保留 simple 与当前采样器配对，变更后需独立评估。 |
 | `7.denoise` | 1 | 去噪比例 0–1。新噪声起步保持 1，降低可能留下噪点。 |
+
+[线稿上色](../coloring.md)中，图 1 提供线稿和机位，图 2 仅作配色参考。检查图 2 的物件和人物有无进入画面。

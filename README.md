@@ -2,7 +2,7 @@
 
 这个仓库维护一套名为 `comfyui-desktop` 的 Codex 技能。面向 Windows 上的 ComfyUI Desktop，支持 H3-Image、H3 视频、Krea2 与 ControlNet。可从一份剧本、一组素材、已有任务或成片开始。
 
-[技能入口](SKILL.md) · [工作流索引](references/index.md) · [分镜工作台](references/board.md) · [运行环境](references/instance.md) · [成片验收](references/review.md)
+[技能入口](SKILL.md) · [工作流索引](references/index.md) · [线稿上色](references/coloring.md) · [灰度稿上色](references/grayscale.md) · [分镜工作台](references/board.md) · [运行环境](references/instance.md) · [成片验收](references/review.md)
 
 ## 使用技能
 

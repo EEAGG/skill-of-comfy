@@ -24,6 +24,11 @@ def main():
     import board
     board_cli=sub("board",help="Offline staging, asset lineage, shot audit and optional H3 plan")
     board.configure(board_cli)
+    p=sub("inkcheck",help="Measure selected lines, tones and swatches without changing the images")
+    p.add_argument("ink",type=Path)
+    p.add_argument("images",nargs="+",type=Path)
+    p.add_argument("--regions",required=True,type=Path)
+    p.add_argument("--reference",type=Path)
     p=sub("cutcheck",help="Check measured source events against retained edit ranges")
     p.add_argument("edit",type=Path)
     p.add_argument("--media",type=Path)
@@ -128,6 +133,9 @@ def main():
     if c=="review":
         flags=[part.split("=",1)[0] for part in sys.argv[2:] if part.startswith("--")]
         require(len(flags)==len(set(flags)),"Use one review action and one note per call")
+    if c=="inkcheck":
+        from inkcheck import measure
+        return measure(a.ink,a.images,json.loads(load(a.regions)),a.reference)
     if c in ("status","ensure"):return ensure(c=="ensure")
     if c=="find":return library.find(CAT,a.query)
     if c=="looks":return library.LOOKS

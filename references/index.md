@@ -10,7 +10,7 @@
 
 [剧情与对白](drama.md) · [动作与骨架](motion.md) · [美术与场景](styles.md) · [连续长镜头](20s.md) · [组合](compose.md) · [模型选择](models.md) · [参数](parameters.md) · [诊断](instance.md)
 
-本库有 48 个常用模板和 4 个旧任务兼容模板。用 `find 关键词` 缩小范围，再用 `params 模板名` 查看当前参数卡。表中推荐起点按已有素材和目标调整。
+本库有 50 个常用模板和 4 个旧任务兼容模板。用 `find 关键词` 缩小范围，再用 `params 模板名` 查看当前参数卡。表中推荐起点按已有素材和目标调整。
 
 需要五张引导图、四段提示和 20 秒连续画面时，可用 `draft film.json 20s`。动作素材复用用 `draft move.json motion-reuse`。多图布景接动作选 `style-motion`，双图合成接保留原声的对白选 `cast-talk`。
 
@@ -22,6 +22,8 @@
 | 长视频跟随动作 | [cw-pose](cards/cw-pose.md) | 动作原片用 motion-long，已有骨架用 cw-pose。[全段控制和窗口细化](pose-long.md) |
 | 连续长镜头 | [cw-story](cards/cw-story.md) · [cw-keys](cards/cw-keys.md) · [cw-fl](cards/cw-fl.md) · [cw-i2v](cards/cw-i2v.md) · [cw-t2v](cards/cw-t2v.md) | 五图分四段提示用 cw-story，共用一条提示用 cw-keys。首尾图、单图、纯文字各用 cw-fl、cw-i2v、cw-t2v。时长走 --seconds。 |
 | 原创角色与场景底图 | [image](cards/image.md) · [image-sakura](cards/image-sakura.md) · [image-awq](cards/image-awq.md) | image 带微细节。平涂优先 image-sakura，指定 AWQ 用 image-awq。先写主体、位置和光源，再定材质。 |
+| [灰度稿上色](grayscale.md) | [edit-awq](cards/edit-awq.md) · [gray-color](cards/gray-color.md) | 原稿已有灰阶光影时，先试色并核对配准，再用原稿明暗和候选颜色合成。 |
+| [线稿上色](coloring.md) | [edit-awq](cards/edit-awq.md) 或 [duo](cards/duo.md) · [reink](cards/reink.md) · [patch](cards/patch.md) | 单图文字定色、双图参考配色。已有同位置色层时可合成原线，局部问题只回贴局部。 |
 | 单图局部改稿 | [edit](cards/edit.md) · [edit-sakura](cards/edit-sakura.md) · [edit-awq](cards/edit-awq.md) | image1 提供构图。先列保持不变的脸、机位及轮廓，再写一项改动。保持平面色块可选无微细节版本。 |
 | 两图分工合成 | [duo](cards/duo.md) | 用 <Picture 1> 指定身份、体型和服装，用 <Picture 2> 指定姿势或背景。写清左右及遮挡顺序。 |
 | 同一场景的关键姿态序列 | [keys5](cards/keys5.md) · [extend2](cards/extend2.md) | 从文字创建五图用 keys5，已有 image1 续两图用 extend2。各 prompt 按时间顺序描述定格，锁定服饰、画幅和地平线。 |

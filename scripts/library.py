@@ -1,6 +1,8 @@
 """Intent routing and reusable art direction. All data lives beside the skill."""
 # Each family has one default and variations for other input sets.
 FAMILIES=[
+("gray-color","灰度稿保明暗上色","灰度填色 灰白线稿 灰阶上色 灰度上色 明度 保灰 原画 素描 黑白上色 grayscale grisaille yuv","image1 是灰度原稿，image2 是已对齐的彩稿。先读 wiki grayscale 检查溢色和亮部。"),
+("reink","线稿保线合成","线稿上色 线稿 上色 重新描线 原线 回贴 叠线 色层 平涂 lineart colorize reink","image1 是不透明白底线稿，image2 是同尺寸、同位置的色层。用 wiki coloring 判断是否需要回贴。"),
 ("patch","局部改稿贴回原图","贴回 蒙版 合成 修补 光晕 道具 表情 差分 保持背景","image1 为原图，image2 为对齐改稿。按 params patch 修改矩形和羽化，只合成选区。"),
 ("character-sheet","角色四视图和表情图","人设 角色设定 三视图 转面 表情包 角色一致性 多参考图 独立提示词 动画 画风 character sheet turnaround","八张同风格参考逐图说明，先生成四视图再引用它做表情。见 wiki character。"),
 ("cw-character","多参考角色短片","短视频 长视频 角色一致性 画风一致性 多参考图 独立提示词 四视图 表情图 关键帧 分窗 剧情 动画 context windows ref2va","九张共享参考、五张引导图和三段动作。默认 12.25 秒。见 wiki character。"),
@@ -52,6 +54,10 @@ def find(cat,query):
     hits=[]
     extra={"cel":"动画 动漫 赛璐璐 平涂","ink":"水墨 国画","film":"夜景 电影","studio":"产品 静物 棚拍","interior":"室内 建筑","detail":"微细节 插画 纹理"}
     if words:
+        if any(w in "灰 灰度 灰阶 灰白 灰度稿 灰白线稿 灰度稿上色 灰白线稿上色 灰度线稿 灰度线稿上色 灰度填色 灰阶上色 灰度上色 黑白上色 灰稿上色 保灰 素描 明度 grayscale grisaille yuv".split() for w in words):
+            hits.append("灰度稿上色 · wiki grayscale · edit-awq 试色 / gray-color 保明暗")
+        if all(w in "线稿上色 线稿 填色 上色 保线 平涂 色稿 动漫 参考配色 正片叠底 lineart coloring colorize" for w in words):
+            hits.append("线稿上色 · wiki coloring · 单图 edit-awq / 配色参考 duo / 已对齐色层 reink · inkcheck")
         if all(w in "可视化站位 机位 调度 视线 资产管理 版本 分镜自动校验 核稿 雾灯 空座 board" for w in words):
             hits.append("站位、数字资产与分镜核稿 · wiki board · board 分镜.json --out 新目录")
         if all(w in "asset-action-late 人物 道具 物品 数字资产 机关 触发 按键 接触 保持 动画 短剧 关键词" for w in words):

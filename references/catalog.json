@@ -1,4 +1,49 @@
 {
+  "gray-color": {
+    "title": "灰度稿保明暗上色",
+    "source": "原生 YUV 通道重组与混合",
+    "edits": [],
+    "inputs": {
+      "image1": "1.image",
+      "image2": "2.image"
+    },
+    "outputs": {
+      "out1": [
+        "8",
+        "image"
+      ]
+    },
+    "params": {
+      "5.blend_factor": 1.0,
+      "7.blend_factor": 1.0
+    },
+    "models": [],
+    "nodes": 8,
+    "note": "原稿定明暗，已配准的彩稿供色。两图均按 reference 登记。"
+  },
+  "reink": {
+    "title": "白底线稿与同尺寸色层合成",
+    "source": "雾灯 · 原生闭运算和正片叠底",
+    "edits": [],
+    "inputs": {
+      "image1": "1.image",
+      "image2": "2.image"
+    },
+    "outputs": {
+      "out1": [
+        "6",
+        "image"
+      ]
+    },
+    "params": {
+      "3.kernel_size": 5,
+      "4.blend_factor": 1.0,
+      "5.blend_factor": 1.0
+    },
+    "models": [],
+    "nodes": 6,
+    "note": "两张图均按 reference 登记。只合成已对齐的色层，不生成新颜色。先用 inkcheck 及局部叠看检查位置。"
+  },
   "l2v": {
     "title": "单尾帧收束",
     "source": "i2v · 按《雾灯》接线改编，未试渲染",
