@@ -1,6 +1,6 @@
 # H3-Dual 运行与故障处理
 
-plan 和 run 支持 --native-only，需要在线节点定义。当前源码识别 Desktop 已配置的单项 tela-comfyui 例外，在该实例上自动限制为本地原生节点。脚本自行启动时保持禁用自定义节点。不要改变用户现有的 Desktop 配置。
+plan 和 run 支持 --native-only，需要在线节点定义。脚本仅沿用 Desktop 已配置的单项 ComfyUI-Mie-Tela 白名单，保留禁用其余自定义节点的开关。旧版 tela-comfyui 例外仅识别已启动实例。默认任务在带白名单的实例上限原生节点。指定[插件后端](mie-tela.md)才放行该插件，仍会核验整条计划中每个节点的模块来源。不要改变用户现有的 Desktop 配置。
 
 所有 DSH 工作区使用同一入口和同一个 8188 服务。status 只检查。执行时 plan/run --submit 自动 ensure，已有合规服务会复用。需要单独准备实例时运行 ensure。不要直接执行 main.py，禁止自动换端口、切解释器、杀进程或禁用动态显存。
 

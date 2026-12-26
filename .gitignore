@@ -17,3 +17,4 @@ __pycache__/
 *.jpeg
 *.webp
 /dist/comfyui-desktop.zip
+/dist/mie-tela-workflows.zip

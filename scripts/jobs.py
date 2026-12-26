@@ -5,7 +5,7 @@ from urllib.error import HTTPError
 from pathlib import Path
 from instance import STATE, INPUT, OUTPUT, ensure, lock, load, profile, require, request
 from checks import safe, validate, native_modules
-import windows, contracts, drama, h3
+import windows, contracts, drama, h3, mie
 from library import LOOKS
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -40,7 +40,7 @@ def draft(names, seconds=None, size=None, preset=None, look=None, source=None, g
     if names==["20s"]:
         require(seconds is None or windows.frame_count(seconds)==480,"For custom durations use keys5 cw-story --seconds N")
         names=["keys5","cw-story"]
-    if names==["keys5","cw-story"]:
+    if names in (["keys5","cw-story"],["keys5","cw-keys"]):
         keys=["keys","film"]
     else:
         keys=["p"+str(i+1) for i in range(len(names))]
@@ -65,6 +65,9 @@ def draft(names, seconds=None, size=None, preset=None, look=None, source=None, g
         form=h3.draft(json.loads(load(ASSETS/(name+".json"))),name)
         if form is not None:step["h3"]=form
         steps.append(step)
+    if names==["character-sheet","ref3"]:
+        # Full turn, portrait sheet and three-quarter view. Still editable in the draft.
+        steps[1]["in"].update(image1="@p1.out1",image2="@p1.out2",image3="@p1.out5")
     if names==["character-sheet","cw-character"]:
         # Both rows, three-quarter view and the three expressive portraits.
         for i,out in enumerate((1,2,5,9,10,11),1):
@@ -114,7 +117,11 @@ def draft_info(plan):
             info[step["id"]]=h3.describe(g,"pose")
             info[step["id"]]["timeline_pending"]="plan resolves the source duration and guides"
         else:
-            info[step["id"]]=h3.describe(g,name)
+            retained=None
+            if name in mie.segments.ROUTES and step.get("backend")==mie.BACKEND:
+                _,effective=mie.convert(name,g,step.get("tela",{}))
+                retained=mie.segments.timeline(effective)
+            info[step["id"]]=h3.describe(g,name,retained)
         h3.sources(info[step["id"]],name,item(name)["inputs"])
     return info
 
@@ -125,11 +132,13 @@ def compile_plan(plan, runid):
     jobs={}
     for si,step in enumerate(plan["steps"]):
         extra={"guides","sound"} if step.get('use')=='cw-drama' else set()
-        require(set(step)<=({"id","use","in","set","preset","motion_audio","look","h3"}|extra),"Unknown step field")
+        require(set(step)<=({"id","use","in","set","preset","motion_audio","look","h3","backend","tela"}|extra),"Unknown step field")
         key=name_ok(step["id"])
         require(key not in jobs, "Duplicate step "+key)
         name=step["use"]
         spec=item(name)
+        require(step.get("backend","native") in ("native",mie.BACKEND), "Unknown backend")
+        require("tela" not in step or step.get("backend")==mie.BACKEND, "tela needs backend mie-tela")
         args=step["in"]
         if 'look' in step:
             require(step['look'] in LOOKS and "prompt1" in args,key+" needs a valid look and prompt slot")
@@ -269,7 +278,7 @@ def resolve(job,results):
         g[node]["inputs"][k]=stage(results[src][port])
     return g
 
-def process(path, mode, seconds, online, raw=False, preview=False, native_only=False, no_reuse=False):
+def process(path, mode, seconds, online, raw=False, preview=False, native_only=False, no_reuse=False, mie_raw=False):
     require(not native_only or online, "Native node verification needs live schemas")
     data=json.loads(load(path))
     graph=data.get("prompt",data) if raw else None
@@ -283,6 +292,35 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
             runid=state["run"]
             native_only=native_only or state.get("native_only",False)
         jobs={"job":{"graph":graph,"outputs":{},"refs":{},"use":"custom"}} if raw else compile_plan(data,runid)
+        source_jobs = jobs.copy()
+        routing = {}
+        require(not mie_raw or raw, "Use backend on plan steps")
+        if raw:
+            mie_raw = mie_raw or (mode=="resume" and state.get("mie_raw", False))
+            if isinstance(graph,dict):
+                require(mie_raw or not any(isinstance(n,dict) and str(n.get("class_type","")).startswith("MieTela")
+                                          for n in graph.values()), "Use run --mie-tela for a Mie-Tela API graph")
+        else:
+            for step in data["steps"]:
+                if step.get("backend")==mie.BACKEND:
+                    key=step["id"]
+                    original=source_jobs[key]
+                    for field,value in step.get("set",{}).items():
+                        if step["use"] in mie.segments.ROUTES and field.endswith(".carry_frames"):
+                            require(value==item(step["use"])["params"][field],
+                                    "Use tela.overlap_cap to limit inherited frames")
+                        if field.endswith((".fuse_method",".sequential_steps")):
+                            require(value==item(step["use"])["params"][field],
+                                    "Custom native window fusion or sequential steps require native backend")
+                    actual,routing[key]=mie.convert(step["use"],original["graph"],step.get("tela",{}))
+                    if routing[key]["remap"] and routing[key]["steps"]==4:
+                        require(not any(k.endswith(".steps") and v not in (4, item(step["use"])["params"][k])
+                                        for k,v in step.get("set",{}).items()),
+                                "Converted Ref2V Turbo uses 4 steps. Remove custom FL2V step overrides")
+                    jobs[key]=dict(original,graph=actual)
+                    validate(actual,False,tuple(original["refs"].values()))
+        use_mie=bool(routing or mie_raw)
+        require(not (native_only and use_mie), "--native-only excludes Mie-Tela")
         fingerprint=hashlib.sha256(json.dumps(jobs,ensure_ascii=False).encode()).hexdigest()
         if mode=="resume":
             require(fingerprint==state["fingerprint"] and (state.get("plan") is None or state["plan"]==data),
@@ -291,10 +329,21 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
             require(not statefile.exists(),"Already started. Use --resume, or create a new plan/file for a fresh run")
         forms={} if raw else {s["id"]:s.get("h3") for s in data["steps"]}
         reports={}
-        for step,job in jobs.items():
+        for step,job in source_jobs.items():
             validate(job["graph"],False,tuple(job["refs"].values()))
             if h3.encoders(job["graph"]) and not (mode=="resume" and forms.get(step) is None):
-                reports[step]=h3.audit(job["graph"],job["use"],forms.get(step),preview)
+                segmented=routing.get(step,{}).get("segments")
+                retained=mie.segments.timeline(routing[step]) if segmented else None
+                reports[step]=h3.audit(job["graph"],job["use"],forms.get(step),preview,retained)
+                if segmented:
+                    # Prompt cuts use the segment clock. Material checks use the final film clock.
+                    for slot,branch in reports[step]["branches"].items():
+                        branch["cuts"]=[f for span in retained["spans"] if span["slot"]==slot for f in span["cuts"]]
+                    reports[step]["segment_seams"]=[r["visible_start"] for r in segmented[1:]]
+                    if preview:
+                        reports[step]["segment_prompts"]=[
+                            h3.string_value(jobs[step]["graph"],jobs[step]["graph"][r["sampler"]]["inputs"]["prompt"])
+                            for r in segmented]
                 if not raw:
                     from review import targets
                     h3.sources(reports[step],job["use"],item(job["use"])["inputs"])
@@ -321,21 +370,39 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
                     audio_required=bool(cuts),warnings=[],kind="edit")
             import delivery
             sequence=delivery.timeline(data,reports)
-            material_report=materials.preflight(data,jobs,reports,CAT,ASSETS,INPUT,mode=="submit",sequence)
+            material_report=materials.preflight(data,source_jobs,reports,CAT,ASSETS,INPUT,mode=="submit",sequence)
+        for key,info in routing.items():
+            if key in reports:
+                reports[key]["warnings"].extend(info["warnings"])
+                reports[key]["backend"]=mie.BACKEND
+                if info["window"]:
+                    reports[key]["timeline"]["basis"]="native planning estimate, verify Tela seams"
+                for branch in reports[key]["branches"].values():
+                    branch["sampler"]=info["model"]
+                    branch["source_node"]=branch["node"]
+        component=None
         if not raw and mode!="resume":
             from review import check_revision, graph_signature
             render_id=graph_signature(jobs)
             method_id=graph_signature(jobs,ignore_seed=True)
             check_revision(data,reports,render_id,method_id)
             delivery.apply_feedback(data,reports)
+            if reports:
+                import project
+                component=project.preflight(path,data,render_id,method_id)
         modules=None
         if online:
             instance=ensure(mode=="submit")
             require(instance["ready"],"Offline. Live node origins unavailable. Use --preview alone for offline planning."
                     if mode=="check" else "Offline. Check status and previous IDs before resuming.")
-            native_only=native_only or bool(instance.get("custom_whitelist"))
-            if native_only:
-                modules=native_modules(job["graph"] for job in jobs.values())
+            if use_mie:
+                require(instance.get("custom_whitelist")==["ComfyUI-Mie-Tela"],
+                        "H3-Dual must whitelist only ComfyUI-Mie-Tela")
+                modules=native_modules((job["graph"] for job in jobs.values()),mie=True)
+            else:
+                native_only=native_only or bool(instance.get("custom_whitelist"))
+                if native_only:
+                    modules=native_modules(job["graph"] for job in jobs.values())
             for job in jobs.values():
                 validate(job["graph"],True,tuple(job["refs"].values()))
         if mode=="check":
@@ -343,7 +410,9 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
             edits={k:v for k,v in reports.items() if v.get("kind")=="edit"}
             timelines={k:v.pop("timeline") for k,v in details.items() if "timeline" in v}
             return dict(submitted=False,check="live schema" if online else "offline",steps=list(jobs),
-                        **({"native_modules":modules} if modules else {}),
+                        **({"component":component} if component else {}),
+                        **({("local_modules" if use_mie else "native_modules"):modules} if modules else {}),
+                        **({"mie_tela":routing or {"raw":True}} if use_mie else {}),
                         **({"delivery":sequence} if sequence else {}),
                         **({"materials":material_report} if material_report else {}),
                         **({"video":edits} if edits else {}),
@@ -352,6 +421,8 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
         require(online,"Live checks required")
         if mode=="submit":
             state={"run":runid,"fingerprint":fingerprint,"steps":{}}
+            if use_mie:
+                state.update(mie_tela=routing,mie_raw=mie_raw,local_modules=modules)
             if native_only:
                 state.update(native_only=True,native_modules=modules)
             if not raw and (reports or material_report):
@@ -361,7 +432,10 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
                 state["method_id"]=method_id
                 state["plan"]=data
                 if material_report:state["materials"]=material_report
-            dump(statefile,state,True)
+            if reports and not raw:
+                project.start(path,state)
+            else:
+                dump(statefile,state,True)
         if mode=="resume" and native_only and not state.get("native_only"):
             state.update(native_only=True,native_modules=modules)
             dump(statefile,state)
@@ -379,8 +453,12 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
                 previous[name]=row["artifacts"]
                 continue
             if row is None:
-                g=resolve(job,previous)
+                g=resolve(source_jobs[name],previous)
                 contracts.check(job["use"],g,expected=next((s.get("motion_audio") for s in data.get("steps",[]) if s["id"]==name),None) if not raw else None)
+                if name in routing:
+                    options=next(s.get("tela",{}) for s in data["steps"] if s["id"]==name)
+                    g,actual=mie.convert(job["use"],g,options)
+                    require(actual==routing[name], "Resolved media changed Tela routing. Set motion_audio explicitly")
                 validate(g)
                 live=ensure()
                 require(live.get("pid")==instance["pid"],"Server changed. Resume only after checking previous IDs")
@@ -416,6 +494,7 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
             previous[name]=artifacts
         final=list(state["steps"].values())[-1]
         result=dict(status="success",id=final["id"],state=str(statefile.resolve()),steps=len(jobs),output_files=final["files"])
+        if routing:result["mie_tela"]=routing
         result["reused"]=[k for k,row in state["steps"].items() if row.get("reused_from")]
         for file in final["files"]:
             p=Path(file)
@@ -425,13 +504,17 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
                 result.setdefault("media",{})[p.name]=media
                 last=list(jobs.values())[-1]
                 if last["use"].startswith("cw-"):
-                    graph=last["graph"]
+                    graph=source_jobs[name]["graph"]
                     timeline=windows.check(graph)
                     canvas=graph["7" if last["use"] in contracts.LONG_POSE else "30"]["inputs"]
                     require(media["frames"]==timeline["frames"] and abs(media["fps"]-24)<0.001
                             and media["seconds"] is not None and abs(media["seconds"]-timeline["frames"]/24)<0.042
                             and (media["width"],media["height"])==(canvas["width"],canvas["height"])
                             and media["audio"],f"Output mismatch. Inspect saved file {file}: {media}")
+                    if routing.get(name,{}).get("segments"):
+                        timeline=mie.segments.timeline(routing[name])
+                    elif name in routing:
+                        timeline["basis"]="native planning estimate, verify Tela seams"
                     result["timeline"]=timeline
         if state.get("videos") or state.get("h3"):
             from review import pending
@@ -439,6 +522,8 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
                 if info.get("frames") is None:
                     f=Path(state["steps"][k]["artifacts"]["out1"])
                     info["frames"]=result["media"][f.name]["frames"]
+                    if not info.get("fps") and result["media"][f.name].get("fps"):
+                        info["fps"]=result["media"][f.name]["fps"]
                     require(info["frames"],"Video has no frame count. Use inspect-video")
                     dump(statefile,state)
             result["review"]=pending(path,state)
@@ -448,7 +533,7 @@ def process(path, mode, seconds, online, raw=False, preview=False, native_only=F
                 if state.get("delivery"):result["delivery"]=state["delivery"]
             else:
                 result["delivery_ready"]=False
-            result["warnings"]={k:r["warnings"]+r.get("timeline",{}).get("warnings",[])
+            result["warnings"]={k:list(dict.fromkeys(r["warnings"]+r.get("timeline",{}).get("warnings",[])))
                                 for k,r in state.get("videos",state.get("h3",{})).items()}
         return result
 

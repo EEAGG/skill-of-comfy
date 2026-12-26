@@ -25,6 +25,8 @@ def scan(path, policy=None, expected=None, audio_required=False, fps=None, refer
     audio_seconds = 0
     peak = 0
     count = 0
+    similar = pairs_even = pairs_odd = 0
+    previous_thumbnail = None
     active = {}
     previews=[]
     preview_until=-1
@@ -75,6 +77,12 @@ def scan(path, policy=None, expected=None, audio_required=False, fps=None, refer
                     last_time=t
                 # 4 corner patches and a global thumbnail. Ignore anchor positions and prompt windows.
                 a = frame.reformat(width=80,height=48,format="rgb24").to_ndarray().astype(np.float32)
+                # Descriptive only. Still shots and compression also affect this measurement.
+                if previous_thumbnail is not None and np.abs(a-previous_thumbnail).mean()<.15:
+                    similar += 1
+                    if i%2: pairs_even += 1
+                    else: pairs_odd += 1
+                previous_thumbnail = a
                 corners = np.stack([a[:8,:14],a[:8,-14:],a[-8:,:14],a[-8:,-14:]])
                 # Check the rest of the border independently of corners, e.g. inside a letterbox.
                 bands = (a[:8,14:-14],a[-8:,14:-14],a[8:-8,:14],a[8:-8,-14:])
@@ -132,5 +140,7 @@ def scan(path, policy=None, expected=None, audio_required=False, fps=None, refer
         event["inspect"]=sorted({f+d for f in points for d in (-1,0,1) if 0<=f+d<count})
         probes.update(event["inspect"])
     return dict(mode=mode,cuts=cuts,frames=count,fps=rate,seconds=duration,size=size,
+                cadence=dict(adjacent_pairs=count-1,near_static_pairs=similar,
+                             even_start=pairs_even,odd_start=pairs_odd,thumbnail_mae_below=.15),
                 audio_seconds=round(audio_seconds,4),peak=round(peak,6),
                 errors=errors,events=events,inspect=sorted(probes),previews=previews,preview_error=preview_error)

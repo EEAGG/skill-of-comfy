@@ -1,5 +1,7 @@
 # 按目标选工作流
 
+H3 插件路径用 `mie 模板名` 查对应关系，参阅 [Mie-Tela](mie-tela.md)。
+
 分镜交接用 [board](board.md)。从[剧本](story.md)到[逐镜意图](shots.md)，按需要画[站位](staging.md)、查[版本](continuity.md)、看[示例](board-examples.md)或核对[实拍剪辑](measured-edit.md)。
 
 多份原始素材先用 [清单与候选比较](planning.md) 再选下表的工作流。
@@ -22,6 +24,7 @@
 | 长视频跟随动作 | [cw-pose](cards/cw-pose.md) | 动作原片用 motion-long，已有骨架用 cw-pose。[全段控制和窗口细化](pose-long.md) |
 | 连续长镜头 | [cw-story](cards/cw-story.md) · [cw-keys](cards/cw-keys.md) · [cw-fl](cards/cw-fl.md) · [cw-i2v](cards/cw-i2v.md) · [cw-t2v](cards/cw-t2v.md) | 五图分四段提示用 cw-story，共用一条提示用 cw-keys。首尾图、单图、纯文字各用 cw-fl、cw-i2v、cw-t2v。时长走 --seconds。 |
 | 原创角色与场景底图 | [image](cards/image.md) · [image-sakura](cards/image-sakura.md) · [image-awq](cards/image-awq.md) | image 带微细节。平涂优先 image-sakura，指定 AWQ 用 image-awq。先写主体、位置和光源，再定材质。 |
+| [人物资产库](character-assets.md) | [duo](cards/duo.md) · [character-sheet](cards/character-sheet.md) · [patch](cards/patch.md) | 从片段建立人物主档，按镜头需要补足服饰、表情、动作和样音，回拍核对。 |
 | [灰度稿上色](grayscale.md) | [edit-awq](cards/edit-awq.md) · [gray-color](cards/gray-color.md) | 原稿已有灰阶光影时，先试色并核对配准，再用原稿明暗和候选颜色合成。 |
 | [线稿上色](coloring.md) | [edit-awq](cards/edit-awq.md) 或 [duo](cards/duo.md) · [reink](cards/reink.md) · [patch](cards/patch.md) | 单图文字定色、双图参考配色。已有同位置色层时可合成原线，局部问题只回贴局部。 |
 | 单图局部改稿 | [edit](cards/edit.md) · [edit-sakura](cards/edit-sakura.md) · [edit-awq](cards/edit-awq.md) | image1 提供构图。先列保持不变的脸、机位及轮廓，再写一项改动。保持平面色块可选无微细节版本。 |
@@ -47,4 +50,4 @@
 | 镜头剪辑与完整母带 | [cut-master](cards/cut-master.md) | 按四个镜头的五段取帧表组合，末镜头取两段。audio1 使用完整配乐或对白。 |
 | 插镜与延迟音效 | [cut-foley](cards/cut-foley.md) | 按 A→B→C→A 取画面。A 保留分段原声，B 抽取音效，以静音段控制延迟。 |
 
-旧任务按原名调用。新增长镜头不走分段拼接。[segment](cards/segment.md) · [ending](cards/ending.md) · [t2v-30s](cards/t2v-30s.md) · [join4](cards/join4.md)
+旧任务按原名调用。新增长镜头默认使用原生窗口。选用 Mie-Tela 的多提示词或姿态长片见[分段续接](mie-segments.md)。[segment](cards/segment.md) · [ending](cards/ending.md) · [t2v-30s](cards/t2v-30s.md) · [join4](cards/join4.md)

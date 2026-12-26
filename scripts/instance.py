@@ -54,14 +54,17 @@ def lock(name, seconds=100):
 def launch_args(raw):
     args = shlex.split(raw, posix=False)
     # Desktop may already be running with its single configured exception.
-    # The helper never enables that exception on a fresh launch.
+    # Only the configured Mie-Tela integration starts locally with H3-Dual.
+    require(args.count("--whitelist-custom-nodes")<=1, "Unexpected custom node whitelist")
     if args[-2:]==["--whitelist-custom-nodes","tela-comfyui"]:
         args=args[:-2]
+    mie = args[-2:] == ["--whitelist-custom-nodes","ComfyUI-Mie-Tela"]
+    if mie: args=args[:-2]
     require(len(args)==8 and args[0]=="--listen" and args[1] in ("0.0.0.0","127.0.0.1")
             and args[2:]==["--port","8188","--cuda-device","1","--offline","--disable-all-custom-nodes"],
             "Desktop launch profile changed; review once before using this skill")
     args[1]="127.0.0.1"
-    return args
+    return args + (["--whitelist-custom-nodes","ComfyUI-Mie-Tela"] if mie else [])
 
 def profile():
     entries = [x for x in json.loads(load(DESK/"installations.json")) if x["name"]=="H3-Dual"]
@@ -131,7 +134,7 @@ def inspect(pid, expected):
     exceptions=[]
     if white in argv:
         j=argv.index(white)
-        require(argv.count(white)==1 and argv[j+1:j+2]==["tela-comfyui"] and
+        require(argv.count(white)==1 and argv[j+1:j+2] in (["tela-comfyui"],["ComfyUI-Mie-Tela"]) and
                 (len(argv)==j+2 or argv[j+2].startswith("--")), "Unexpected custom node whitelist")
         exceptions=argv[j+1:j+2]
     for i,key in enumerate(expected):

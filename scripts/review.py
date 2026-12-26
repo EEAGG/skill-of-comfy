@@ -68,6 +68,7 @@ def targets(report, form):
     marks.update(timeline.get("guide_frames", []))
     for row in timeline.get("spans", []):
         marks.update((row["first"], row["visible_last"]))
+        marks.update(row.get("cuts",[]))
     return set(range(0, n, 12)) | {p+d for p in marks for d in (-1, 0, 1) if 0 <= p+d < n}
 
 
@@ -223,12 +224,14 @@ def inspect(doc,info,form,preview_dir):
 
 
 def review(path, step=None, export=None, seen=None, passed=None, failed=None, note=None, at=None,
-           played=False, listened=False, resolve=None, release=False, output=None, final=False, via=None):
+           played=False, listened=False, resolve=None, release=False, output=None, final=False, via=None,
+           preview=False,user_rating=None):
     import delivery
     require(not (final and step),"Use either --step or --final")
     require(not via or played or listened,"--via accompanies --played or --listened")
     require(at is None or failed is not None, "--at accompanies --fail")
-    require(output is None or release, "--output accompanies --release")
+    require(output is None or release or preview, "--output accompanies --release or --preview")
+    require(sum(map(bool,(preview,release,user_rating)))<=1,"Choose one handoff or rating action")
     state = read(folder(path) / "state.json")
     if final:
         state=delivery.final_state(path,state)
@@ -309,20 +312,42 @@ def review(path, step=None, export=None, seen=None, passed=None, failed=None, no
                 item["at"] = sorted(set(item.get("at", [])) | affected)
             item.update(status="pass" if passed is not None else "fail", note=note.strip())
             doc["history"].append(dict(item=idx, **item))
-        if release:
+        if release or preview or user_rating:
+            delivery.project.current(path)
+            submitted=read(folder(path)/"state.json")
+            require(all(submitted["steps"].get(s["id"],{}).get("done") for s in submitted["plan"]["steps"]),
+                    "Finish the plan before handoff")
             require(state.get("plan")==read(path),"Use the submitted plan to release")
             require(final or not (state.get("delivery") or delivery.active_file(path).exists()
                     or (folder(path)/"feedback.json").exists()),
                     "Release blocked. Bind the corrected video with finalize and use review --final")
             require(final or key==delivery.scopes(state)[0],"Only the final output can be released")
-            require(summary(doc)["eligible"],"Release blocked. See review for missing evidence or failures")
+            if release:
+                require(summary(doc)["eligible"],"Release blocked. See review for missing evidence or failures")
+                copies=[event["output"] for event in doc["history"] if event.get("output")]
+                if copies and not output:
+                    last=Path(copies[-1])
+                    require(last.is_file() and digest(last)==doc["sha256"],
+                            "Release blocked. Previous export changed; use --output for a new verified copy")
+            if preview:
+                require(output and re.search(r"(?:^|[._ -])preview(?:$|[._ -])|预览",output.stem,re.I),
+                        "Use --output NAME.preview.mp4 or a filename containing 预览")
+                require(summary(doc)["verdict"]!="failed","Preview blocked by failed checks")
+            if user_rating:
+                require(user_rating in ("usable","accepted") and note and note.strip(),
+                        "Quote explicit user feedback with --note")
+                doc["user_rating"]=dict(rating=user_rating,note=note.strip(),sha256=doc["sha256"])
+                doc["history"].append(dict(action="user_rating",**doc["user_rating"]))
             if output:
                 require(output.suffix.lower()==media.suffix.lower(), "Keep the media format unchanged")
                 with media.open("rb") as src,output.open("xb") as dst:
                     shutil.copyfileobj(src,dst)
                 require(digest(output)==doc["sha256"], "Export checksum mismatch")
-            doc["history"].append(dict(released=doc["sha256"],mode=doc["mode"],
-                                       output=str(output.resolve()) if output else None))
+            if release:
+                doc["history"].append(dict(released=doc["sha256"],mode=doc["mode"],
+                                           output=str(output.resolve()) if output else None))
+            if preview:
+                doc["history"].append(dict(preview=str(output.resolve()),sha256=doc["sha256"]))
         dump(p, doc)
         events=[dict(e,id=i,advisory=quality.advisory(e)) for i,e in enumerate(qc["events"],1)
                 if not e.get("resolution")]
@@ -332,7 +357,8 @@ def review(path, step=None, export=None, seen=None, passed=None, failed=None, no
                     events=events[:12],suggestions=ranges(hints),continuity=info.get("continuity"),
                     previews=[str(preview_dir / f"{i:06d}.png") for i in qc.get("previews",[])],
                     preview_error=qc.get("preview_error"),
-                    audio_seconds=qc["audio_seconds"],release=release,output=str(output.resolve()) if output else None,
+                    audio_seconds=qc["audio_seconds"],release=release,preview=preview,user_rating=doc.get("user_rating"),
+                    output=str(output.resolve()) if output else None,
                     previous=(state.get("plan") or {}).get("revision",{}).get("issues",{}).get(key,[]),
                     **summary(doc))
 
@@ -372,8 +398,10 @@ def revise(path, dest, hypothesis, strategy=None):
             "Provide a hypothesis and a fresh destination")
     previous = plan.get("revision", {}).get("issues", {})
     records=delivery.journal(path,state)
+    active_labels={"["+r["id"]+"] "+r["check"] for r in delivery.active_feedback(records)}
+    retired={"["+r["id"]+"] "+r["check"] for r in records}-active_labels
     rejected=any(x["run"]==state["run"] for x in records)
-    if any(x["count"]>=2 and x["run"]==state["run"] for x in records):
+    if delivery.repeated(records,state["run"]):
         require(strategy and strategy.strip(),"Repeated user feedback requires --strategy")
     final_issues=plan.get("revision",{}).get("final_issues",[])
     if delivery.active_file(path).exists():
@@ -383,6 +411,7 @@ def revise(path, dest, hypothesis, strategy=None):
             failures=[x for x in read(pf)["items"] if x["status"]=="fail"]
             final_issues=final_issues+failures
             rejected=rejected or bool(failures)
+    final_issues=[i for i in final_issues if i["check"] not in retired]
     issues, required = {}, {}
     history=plan.get("revision",{}).get("history",{})
     rejected=rejected or any(p.exists() and any(x["status"]=="fail" for x in read(p)["items"])
@@ -400,6 +429,7 @@ def revise(path, dest, hypothesis, strategy=None):
         seen_issues=history.setdefault(key,{})
         for index,item in enumerate(doc["items"]):
             check = item["check"]
+            if check in retired:continue
             if index==1 and check==LEGACY_CONTINUITY:
                 check=DEFAULTS[1]
             if item["status"] == "fail":
@@ -453,7 +483,8 @@ def check_revision(plan, reports, render_id=None, method_id=None):
                 "Preserve the requested final canvas")
         require(not rev.get("delivery_audio") or plan["delivery"].get("audio_required",True),
                 "Preserve the requested final audio")
-    if rev.get("method_id") and any(x["count"]>=2 and x["run"]==rev["run"] for x in rev.get("feedback",[])):
+    from delivery import repeated
+    if rev.get("method_id") and repeated(rev.get("feedback",[]),rev.get("run")):
         require(method_id!=rev["method_id"],"Repeated feedback: changing the seed alone is insufficient")
     require(render_id not in rev.get("tried",[]),"Already rendered in this revision chain; compare existing output")
     require(plan.get("materials",{}).get("minimum_seconds",0)>=rev.get("minimum_seconds",0),

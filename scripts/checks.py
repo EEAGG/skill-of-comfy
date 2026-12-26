@@ -52,14 +52,17 @@ def fields(defs, x, label, prefix=""):
                 yield from fields(option.get("inputs",{}),x,label,name+".")
             yield name,spec
 
-def native_modules(graphs):
+def native_modules(graphs, *, mie=False):
     """Check every class before the first enqueue, including later plan steps."""
     modules={}
     for cls in sorted({n["class_type"] for g in graphs for n in g.values()}):
         s=schema(cls)
         module=s.get("python_module") or ""
-        require(not s.get("api_node") and (module=="nodes" or module.startswith("comfy_extras.")),
-                f"Native nodes only: {cls} from {module or 'unknown module'}")
+        allowed = (module=="nodes" or module.startswith("comfy_extras."))
+        if mie:
+            allowed = (module=="custom_nodes.ComfyUI-Mie-Tela" if cls.startswith("MieTela") else allowed)
+        policy = "Mie-Tela and native nodes only" if mie else "Native nodes only"
+        require(not s.get("api_node") and allowed, f"{policy}: {cls} from {module or 'unknown module'}")
         modules[cls]=module
     return modules
 

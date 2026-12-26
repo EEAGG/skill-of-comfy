@@ -126,6 +126,12 @@ class DeliveryTests(Fixture):
         self.assertTrue(delivery.report(self.path)["delivery_ready"])
         outfile.write_bytes(b"modified export")
         self.assertFalse(delivery.report(self.path)["delivery_ready"])
+        self.assertRaisesRegex(ValueError,"Previous export",review.review,self.path,final=True,release=True)
+        self.assertTrue(delivery.report(self.path,True)["repair_export"])
+        fixed=self.root/"fixed.mp4"
+        review.review(self.path,final=True,release=True,output=fixed)
+        self.assertTrue(delivery.report(self.path,True,fixed)["delivery_ready"])
+        self.assertFalse(delivery.report(self.path,True,outfile)["delivery_ready"])
         clip(movie,[(60,40,80+i) for i in range(24)])
         self.assertFalse(delivery.report(self.path)["delivery_ready"])
         self.assertRaisesRegex(ValueError,"changed",review.review,self.path,final=True,release=True)
@@ -252,6 +258,8 @@ class DeliveryTests(Fixture):
             b["steps"][0]["in"]["prompt1"]+=" Blue lighting."
             jobs.dump(dest,b)
             r=jobs.process(dest,"submit",0,True)
+            self.assertEqual(delivery.report(self.path)["project"]["current"],str(dest))
+            self.assertFalse(delivery.report(self.path)["project"]["is_current"])
             self.assertEqual(r["reused"],["p2"])
             self.assertEqual(enqueue.call_count,3)
             self.assertFalse(delivery.report(dest)["delivery_ready"])

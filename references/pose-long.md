@@ -1,5 +1,7 @@
 # 参考动作长视频 · ControlNet 与 H3 Context Windows
 
+本页说明原生路线。若明确采用 Mie-Tela 的实验方案，给 `cw-pose` 加 `--backend mie-tela --segments`，按[分段续接](mie-segments.md)逐段检查骨架裁切与动作。
+
 动作参考需要切景、道具特写或指定台词时，优先用 [剧情工作流](drama.md)。以下路线主控人体运动。
 
 [参数卡](cards/cw-pose.md) · [姿态提取](motion.md) · [普通长镜头](20s.md)

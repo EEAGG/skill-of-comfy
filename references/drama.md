@@ -1,5 +1,7 @@
 # 有动作参考的剧情片
 
+本页说明原生路线。若明确采用 Mie-Tela 的实验方案，给 `cw-drama` 加 `--backend mie-tela --segments`，按[分段续接](mie-segments.md)复核引导点之间的动作与原音同步。
+
 [参数与完整模型](cards/cw-drama.md) · [骨架设置](motion.md) · [长动作原理](pose-long.md) · [组合规则](compose.md)
 
 ## 选路线

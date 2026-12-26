@@ -1,5 +1,7 @@
 # 肢体、身份与交互控制
 
+[Mie-Tela](mie-tela.md) 的短段姿态控制使用 INT8。长窗双阶段优先原生，也可试用[分段骨架控制](mie-segments.md)。
+
 跨镜头动作、物件状态和对白要一起控制时，选 [drama 或 cw-drama](drama.md)。
 
 ## 动作来源决定方法

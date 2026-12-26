@@ -54,6 +54,8 @@ def find(cat,query):
     hits=[]
     extra={"cel":"动画 动漫 赛璐璐 平涂","ink":"水墨 国画","film":"夜景 电影","studio":"产品 静物 棚拍","interior":"室内 建筑","detail":"微细节 插画 纹理"}
     if words:
+        if any(w in "人物资产 人物资产库 角色资产 角色资产库 服装拆解 配饰 试音 性格 声线 口音 三视图".split() for w in words):
+            hits.append("人物资产试制 · wiki character-assets · 转面、服饰、性格、声音和回拍验证")
         if any(w in "灰 灰度 灰阶 灰白 灰度稿 灰白线稿 灰度稿上色 灰白线稿上色 灰度线稿 灰度线稿上色 灰度填色 灰阶上色 灰度上色 黑白上色 灰稿上色 保灰 素描 明度 grayscale grisaille yuv".split() for w in words):
             hits.append("灰度稿上色 · wiki grayscale · edit-awq 试色 / gray-color 保明暗")
         if all(w in "线稿上色 线稿 填色 上色 保线 平涂 色稿 动漫 参考配色 正片叠底 lineart coloring colorize" for w in words):

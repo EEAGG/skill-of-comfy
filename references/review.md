@@ -25,6 +25,18 @@
 
 ## 交付报告
 
+用 `report film.json --brief` 先看 delivery_ready、preview_available、next、missing 与 final.open_items。review_final 为真时记得加 --final。final.assessment 分列技术检查、通用画面与播放项、声音项、用户评价。额外的创作要求仍需逐项看 open_items。用户表示“大致可用”只记录 usable，明确认可整版才记录 accepted。没有用户结论保留 unknown。任何评价都不会补记看过的帧、播放或试听，也不解除错误。
+
+```text
+review film.json --final --preview --output cut-v2.preview.mp4
+report film.json --brief --verify cut-v2.preview.mp4
+review film.json --final --user-rating usable --note "用户说这版大致可用"
+```
+
+用户允许看待确认版本时再导出预览。文件名保留独立的 preview 标记或“预览”，明确说明未看的范围、未试听项、技术疑点及其他待查内容。技术错误、已失败的验收项、过期绑定、未完成的计划均不能走此路径。预览保存在 preview_outputs，不进入 released_to。用户反馈缺陷另用 `feedback` 登记。用户要求合格后才交片时，不代为选择预览。
+
+正式交付时执行 `review film.json --final --release --output cut-v2.mp4`，随后 `report film.json --brief --verify cut-v2.mp4`。确认 delivery_ready 与 verified_file_matches 同时为真。后者单独为真仅说明文件与当前候选内容一致。核对失败时命令保留 JSON 报告并返回退出码 2。先确认版本，后期新文件须重新 finalize。旧导出已被改动时，保留原件并重新导出到新路径。
+
 `report film.json` 的 final 给出文件摘要、尺寸、帧率、实际时长、技术错误、未通过项和可追溯的观察记录。coverage 的 seen、required、total 和 percent 分别为登记帧数、必查帧数、总帧数及登记占比。evidence 分开记录技术扫描、抽样覆盖、全帧覆盖、连续播放和试听，self_reported 保留声明来源。音轨不存在时 audio_reviewed 为 null，必要音轨缺失仍失败。
 
 每项通过要给出各自的实际依据，不要循环填同一条备注。未通过项或 missing evidence 不代表必须重跑。旧记录缺少播放来源时需重新核实并登记。用户否定旧版，先用 feedback 记录，再修订。检查报表的文件和摘要，不能用同一张抽帧拼图证明两条完整视频相同。

@@ -6,6 +6,8 @@
 
 ## 使用技能
 
+H3 可选 [Mie-Tela 后端](references/mie-tela.md) 和[分段续接](references/mie-segments.md)。54 个模板中，40 个可直接选插件，3 个需明确开启分段实验，另 11 个沿用原生节点。用 `.\comfy.cmd mie` 查兼容性。以 H3-Dual 的 Python 运行 `tools/package_mie.py --live` 检查全目录并输出 `dist/mie-tela-workflows.zip`，不入队。省略 `--live` 只检查本地接线。
+
 仓库根目录是唯一维护入口。安装时将技能目录命名为 `comfyui-desktop`，确保其直接包含 `SKILL.md`。如使用打包版，解压后保留同名目录。已经在本地使用仓库时，无需另外复制开发副本。
 
 > 用 $comfyui-desktop 把这场戏做成可调整机位的分镜，保留原句，允许调整切点。给出本机任务草稿，先做离线预检。

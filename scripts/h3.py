@@ -71,7 +71,7 @@ def draft(g, name):
     return form
 
 
-def describe(g, name):
+def describe(g, name, retained=None):
     nodes = encoders(g)
     if not nodes:
         return {}
@@ -96,7 +96,7 @@ def describe(g, name):
             f"<{kind} {index}>": x[key][0] for kind, values in keys.items()
             for index, key in enumerate(values, 1)})
     if name.startswith("cw-"):
-        timeline = windows.check(g)
+        timeline = retained or windows.check(g)
         slots = list(info["branches"])
         for span in timeline["spans"]:
             span["slot"] = slots[span["region"] - 1]
@@ -307,8 +307,8 @@ def validate_cues(cues, info, frames, warnings):
             warnings.append(f"{key}: {slot} reused; check one-time transition of {obj} at {f}")
 
 
-def audit(g, name, form=None, preview=False):
-    info = describe(g, name)
+def audit(g, name, form=None, preview=False, retained=None):
+    info = describe(g, name, retained)
     if not info:
         return {}
     warnings = []
